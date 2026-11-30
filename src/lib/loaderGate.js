@@ -50,9 +50,19 @@ export const openLoaderLanded = (handoff) => openLanded({ handoff });
 export const loaderDone = () => reveal;
 export const wordmarkLanded = () => landed;
 
+/* Pages without the loader (the studio, contact, the 404) open both gates
+   at once, so the nav and the grid lines arrive with the page instead of
+   waiting out the nine-second floor above. */
+export const noLoader = () => {
+  openReveal({ handoff: false });
+  openLanded({ handoff: false });
+};
+
 /* Runs inline, before the loader is painted and before any other script.
 
-   Reduced motion: the loader is hidden and nothing is locked.
+   Reduced motion, or the loader already played this visit (the "l2-seen"
+   key in sessionStorage, set by Loader.jsx): the loader is hidden and
+   nothing is locked.
 
    Otherwise the page is locked from the very first frame. Locking from React
    was too late — measured, the page could be scrolled 787px before the
@@ -69,7 +79,8 @@ export const wordmarkLanded = () => landed;
    <html>'s attributes and would flag the mismatch on hydration. */
 export const BOOT_SCRIPT = `(function(){try{
 var css=function(t){var s=document.createElement("style");s.textContent=t;document.head.appendChild(s);return s};
-if(matchMedia("(prefers-reduced-motion: reduce)").matches){css(".l2{display:none!important}");window.__l2Unlock=function(){};return}
+var seen=false;try{seen=sessionStorage.getItem("l2-seen")==="1"}catch(e){}
+if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches){css(".l2{display:none!important}");window.__l2Unlock=function(){};return}
 if("scrollRestoration" in history)history.scrollRestoration="manual";
 window.scrollTo(0,0);
 var lock=css("html,body{overflow:hidden!important;overscroll-behavior:none}");

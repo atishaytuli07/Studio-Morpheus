@@ -5,7 +5,8 @@ import gsap from "gsap";
 
 import { WORDMARK_GLYPHS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
 import Button from "@/components/ui/Button";
-import { MAILTO, EMAIL, PHONE, SOCIALS, NAV_LINKS } from "@/content/site";
+import { langOf } from "@/lib/lang";
+import { MAILTO, EMAIL, PHONE, SOCIALS, NAV_LINKS, CTA_HREF, AI_PROMPT, AI_ASK } from "@/content/site";
 import "./Footer.css";
 
 /* The shared viewBox is 83 units tall but the glyphs only ink y 14.58–81.74,
@@ -57,15 +58,18 @@ const O_PHASE = Math.atan2(O_VY, O_VX);
 const O_RADIUS = 4.5;
 const O_TURN = 24; // seconds
 
-/* Three plain lists, no headers: the pages (every section but Contact,
-   which is this footer), the social profiles, and how to reach the studio. */
+/* Three plain lists, no headers: the pages (all but Contact, which the
+   button and the third list already are), the social profiles, and how to
+   reach the studio. */
 const COLUMNS = [
-  NAV_LINKS.filter((l) => l.href !== "#contact"),
+  NAV_LINKS.filter((l) => l.href !== CTA_HREF),
   SOCIALS.map((s) => ({ ...s, external: true })),
   [{ label: EMAIL, href: MAILTO }, PHONE],
 ];
 
-export default function Footer() {
+/* `label` is the section's mono label: home numbers its sections, other
+   pages do not. */
+export default function Footer({ label = "[ ०७ · न्योता ]" }) {
   const ref = useRef(null);
   const counterRef = useRef(null);
 
@@ -140,8 +144,34 @@ export default function Footer() {
             The small brand mark went: it was redundant under the wordmark. */}
         <div className="f2-row">
           <div className="f2-invite">
-            <p className="label f2-label">[ 06 · the invitation ]</p>
+            <p className="label f2-label" lang={langOf(label)}>
+              {label}
+            </p>
             <h2 className="f2-line">Have a dream? Let&apos;s build it.</h2>
+
+            {/* and under it, ask an AI about the studio: each logo opens that assistant with
+                the question already written */}
+            <div className="f2-ai">
+              <p className="f2-ai-label">Ask AI about us</p>
+              <ul className="f2-ai-list">
+                {AI_ASK.map((a) => (
+                  <li key={a.name}>
+                    <a
+                      className="f2-ai-link"
+                      href={a.url(encodeURIComponent(AI_PROMPT))}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Ask ${a.name} about studio morpheus. (opens in a new tab)`}
+                    >
+                      <img src={a.icon} alt="" width="28" height="28" loading="lazy" />
+                      <span className="f2-ai-name" aria-hidden="true">
+                        {a.name}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <nav className="f2-cols">
@@ -162,7 +192,7 @@ export default function Footer() {
             ))}
           </nav>
 
-          <Button href={MAILTO} className="f2-btn">
+          <Button href={CTA_HREF} className="f2-btn">
             Start a project
           </Button>
         </div>

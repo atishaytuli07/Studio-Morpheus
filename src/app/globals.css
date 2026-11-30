@@ -264,7 +264,7 @@ section {
   --h-size: clamp(2.75rem, 7.5vw, 7.5rem);
   --h-leading: 0.9;
   --h-tracking: -0.04em;
-  --label-size: 0.68rem;
+  --label-size: 0.72rem;
   --label-tracking: 0.16em;
 
   /* text below heading size: five steps, no near-duplicates (the page had
@@ -274,6 +274,10 @@ section {
   --t-body: 1.125rem; /* paragraphs */
   --t-lg: clamp(1.15rem, 1.45vw, 1.35rem); /* card and project titles */
   --t-xl: clamp(1.35rem, 1.9vw, 1.75rem); /* quotes, pull lines */
+  --t-2xl: clamp(1.6rem, 2.6vw, 2.4rem); /* row titles in a list: steps, disciplines */
+  /* a heading that is a whole sentence (the statement, the founder's line):
+     a step under the one-word section title */
+  --t-statement: clamp(1.85rem, 3.5vw, 3.4rem);
 
   /* two corner radii: controls, and everything that frames content */
   --radius-ui: 2px;
@@ -386,6 +390,14 @@ section {
   transform: none;
 }
 
+/* One keyboard focus ring for anything that has no ring of its own: the
+   ink of whatever it sits on, so it reads on navy and on bone alike.
+   :where() keeps it at zero specificity; a component's own ring wins. */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* fingers need 44px: every button grows to it on touch screens */
 @media (pointer: coarse) {
   .site {
@@ -444,6 +456,17 @@ section {
   text-transform: uppercase;
   letter-spacing: var(--label-tracking);
   color: var(--muted);
+}
+
+/* A Hindi label (lang="hi", lib/lang.js): the device's own Devanagari face
+   (nothing to download), no tracking and no case change, a step larger so
+   the script reads at the size the Latin caps do. */
+.label:lang(hi) {
+  font-family: "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", "Devanagari Sangam MN", "Mangal", sans-serif;
+  font-size: calc(var(--label-size) * 1.2);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* the section title: one size and voice for every section */
@@ -539,12 +562,14 @@ section {
    strong ease-out: these are hovered dozens of times, so they stay short.
    Real pointers only: a tap would otherwise leave it stuck drawn. */
 .gn-links a,
-.f2-col a {
+.f2-col a,
+.nf-links a {
   position: relative;
 }
 
 .gn-links a::after,
-.f2-col a::after {
+.f2-col a::after,
+.nf-links a::after {
   content: "";
   position: absolute;
   left: 0;
@@ -564,23 +589,31 @@ section {
 
 @media (hover: hover) and (pointer: fine) {
   .gn-links a:hover::after,
-  .f2-col a:hover::after {
+  .f2-col a:hover::after,
+  .nf-links a:hover::after {
     transform: scaleX(1);
     transform-origin: left center;
     transition-duration: 350ms;
   }
 }
 
+/* the page you are on keeps its line drawn */
+.gn-links a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
 /* keyboard focus draws it too, so the state is not mouse-only */
 .gn-links a:focus-visible::after,
-.f2-col a:focus-visible::after {
+.f2-col a:focus-visible::after,
+.nf-links a:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left center;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .gn-links a::after,
-  .f2-col a::after {
+  .f2-col a::after,
+  .nf-links a::after {
     transition: none;
   }
 }

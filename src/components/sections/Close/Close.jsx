@@ -147,7 +147,11 @@ export default function Close() {
                 return (
                   <span className="c2-word" key={w}>
                     <span className="c2-word-sharp">{text}</span>
-                    <span className="c2-word-soft">{text}</span>
+                    {/* the soft copy is drawn from data-w (CSS), not text */}
+                    <span
+                      className={last ? "c2-word-soft has-dot" : "c2-word-soft"}
+                      data-w={last ? word.slice(0, -1) : word}
+                    />
                   </span>
                 );
               })}

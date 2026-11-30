@@ -9,7 +9,9 @@
   /* The stage holds for the extra height while the words come into focus.
      Half a screen of hold (it was 0.8): long enough to watch six words
      wake, short enough that the scroll never feels held back. */
-  height: 150svh;
+  /* a band, not a screen and a half: the line still wakes word by word,
+     over a shorter hold (it was 150svh with a full-screen stage) */
+  height: 105svh;
   /* Night, then the footer's navy rising out of it over the last screen:
      two darks butted together read as a seam, not a hand-over. */
   background: linear-gradient(
@@ -57,7 +59,7 @@
 .c2-stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 70svh;
   display: flex;
   align-items: flex-end;
   padding: 0 var(--gutter) clamp(2.5rem, 8svh, 5rem);
@@ -76,7 +78,7 @@
   flex-direction: column;
   font-family: var(--display);
   font-weight: 500;
-  font-size: min(10.5vw, 21svh);
+  font-size: min(8vw, 16svh);
   line-height: 0.92;
   letter-spacing: -0.045em;
 }
@@ -121,6 +123,18 @@
     0 0 0.45em rgba(238, 237, 228, 0.3);
   opacity: 0.75;
   user-select: none;
+}
+
+.c2-word-soft::before {
+  content: attr(data-w);
+}
+
+/* the last word's full stop, glowing in the accent as its soft copy */
+.c2-word-soft.has-dot::after {
+  content: ".";
+  text-shadow:
+    0 0 0.2em color-mix(in srgb, var(--accent2) 55%, transparent),
+    0 0 0.45em color-mix(in srgb, var(--accent2) 35%, transparent);
 }
 
 .c2-word-soft .c2-dot {
@@ -199,11 +213,11 @@
    "happen." keeps to one line */
 @media (max-width: 600px) {
   .c2 {
-    height: 140svh;
+    height: 110svh;
   }
 
   .c2-line {
-    font-size: 15vw;
+    font-size: 12vw;
     line-height: 0.95;
   }
 }

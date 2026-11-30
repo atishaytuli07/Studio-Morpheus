@@ -8,6 +8,12 @@
   cursor: none !important;
 }
 
+/* except where you type: the text cursor shows where the letters go */
+.has-cursor input,
+.has-cursor textarea {
+  cursor: text !important;
+}
+
 .cur {
   --cur-ink: var(--navy);
   --cur-paper: var(--paper);
@@ -76,7 +82,7 @@
 .cur-label {
   position: absolute;
   left: 12px;
-  top: -12px;
+  top: -14px;
   display: flex;
   align-items: center;
   height: 24px;
@@ -89,6 +95,11 @@
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
   white-space: nowrap;
+  /* a fixed window the words run through */
+  width: 8.5rem;
+  height: 28px;
+  overflow: hidden;
+  padding: 0;
   opacity: 0;
   transform: translate3d(-6px, 0, 0) scale(0.9);
   transform-origin: 0 50%;
@@ -97,6 +108,45 @@
     transform 150ms var(--cur-ease),
     background-color 200ms ease,
     color 200ms ease;
+}
+
+/* the ticker: two identical runs, slid by one run's width, forever while
+   the tag shows (transform only); the edges fade so words enter softly */
+.cur-run {
+  display: flex;
+  flex-shrink: 0;
+  animation: cur-run 4.5s linear infinite;
+  animation-play-state: paused;
+}
+
+.cur-run > span {
+  padding-left: 0.35em;
+}
+
+.cur.has-label .cur-run {
+  animation-play-state: running;
+}
+
+.cur-window {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0 0.45rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
+
+@keyframes cur-run {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cur-run {
+    animation: none;
+  }
 }
 
 .cur.has-label .cur-label {

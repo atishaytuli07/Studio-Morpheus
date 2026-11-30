@@ -50,7 +50,7 @@
   max-width: 13.5em;
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(1.85rem, 3.5vw, 3.4rem);
+  font-size: var(--t-statement);
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
@@ -77,6 +77,11 @@
 
 .m2.is-static .hl-bar {
   display: none;
+}
+
+/* the fill is the word again, drawn from data-w so it is not page text */
+.m2-fill::before {
+  content: attr(data-w);
 }
 
 .m2-fill {
@@ -233,7 +238,7 @@
 .m2-process-line {
   font-size: var(--t-sm);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.45;
   letter-spacing: -0.005em;
   color: var(--muted);
 }

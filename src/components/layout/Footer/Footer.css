@@ -17,7 +17,7 @@
      (the footer ended straight after the links) and reverted: it read as
      compressed. The air between the links and the mark is the close. */
   min-height: 100svh;
-  padding: var(--section-y) var(--gutter) 0;
+  padding: clamp(2.5rem, 4vw, 3.5rem) var(--gutter) 0;
 }
 
 /* the hero's horizon glow, anchoring the cropped wordmark */
@@ -241,5 +241,124 @@
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+  }
+}
+
+/* --- the middle of the row: the link columns, and under them the AI
+   marks, small, on the columns' own left edge --- */
+
+.f2-mid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.f2-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.f2-ai-label {
+  margin: 0;
+  font-size: var(--t-base);
+  color: var(--muted);
+}
+
+.f2-ai-list {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f2-ai-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.f2-ai-link img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+/* the name rises over the mark on hover or focus */
+.f2-ai-name {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-ui);
+  background: var(--paper);
+  color: var(--paper-fg);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out;
+  pointer-events: none;
+}
+
+.f2-ai-link:active {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .f2-ai-link:hover {
+    transform: translateY(-2px);
+  }
+
+  .f2-ai-link:hover .f2-ai-name {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.f2-ai-link:focus-visible .f2-ai-name {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.f2-ai-link:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* touch: the marks stay small, but each sits in a 44px target */
+@media (pointer: coarse) {
+  .f2-ai-list {
+    gap: 0;
+    margin-left: -0.45rem;
+  }
+
+  .f2-ai-link {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .f2-ai-link img {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .f2-ai-link,
+  .f2-ai-name {
+    transition: none;
   }
 }

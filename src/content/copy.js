@@ -18,9 +18,11 @@ export const STATEMENT_HIGHLIGHTS = ["dream", "design", "film,"];
 /* real service names only, round the spinning badge */
 export const BADGE = "BRANDING, DESIGN, ILLUSTRATION, MARKETING, ";
 
+
+
 /* NEW COPY */
 export const WHAT_WE_DO = [
-  "morpheus. is a full-service creative studio. Strategy, design and film live under one roof, so an idea travels from the first conversation to the final frame without changing hands.",
+  "studio morpheus. is a full-service creative studio in Ahmedabad, India. Strategy, design and film live under one roof, so an idea travels from the first conversation to the final frame without changing hands.",
   "One team holds the idea the whole way, so the brand you launch is the brand people keep meeting, in every place they find it.",
 ];
 
