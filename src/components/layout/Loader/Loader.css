@@ -82,9 +82,9 @@
   bottom: clamp(1.25rem, 4vh, 2.25rem);
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--label-size);
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--label-tracking);
   color: rgba(238, 237, 228, 0.5);
   opacity: 0;
 }

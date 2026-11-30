@@ -1,216 +1,151 @@
-/* Client love — cards scattered across the section, tilted and overlapping,
-   as if dropped on a table. Nothing moves on its own or on hover: a card
-   can be taken and slid or thrown sideways (ClientLove.jsx). Ground and ink come from
-   .theme-paper; the navy cards re-point the tokens to their own ground. */
+/* Client love, on bone: simple cards in one sideways row. No navy cards,
+   no tilt: the same quiet frame as the work cards, so the section belongs
+   to the page around it. */
 
-.t2 {
+.t3 {
   position: relative;
-  padding: var(--section-y) var(--gutter);
-  /* the tilted corners poke past the padding; never a horizontal scrollbar */
-  overflow: hidden;
+  z-index: 1;
+  padding: var(--section-y) 0;
 }
 
-/* --- heading: the same left-set label + title as every section --- */
-
-.t2-head {
+.t3-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  padding: 0 var(--gutter);
   margin-bottom: var(--head-gap);
 }
 
-.t2-label {
+.t3-head .label {
   margin: 0 0 1rem;
 }
 
-/* --- the table --- */
-
-/* Forty fine tracks, as on the reference. Each card is twelve wide (30% of
-   the table) with a narrow two-track gap between neighbours on the top
-   row. There is no vertical gap: the two lower cards are centred under
-   those gaps and pulled UP, so their top corners tuck over the cards
-   above. Each card carries its own tilt in --tilt. */
-.t2-table {
-  display: grid;
-  grid-template-columns: repeat(40, minmax(0, 1fr));
-  align-items: start;
+/* the two arrows: square, hairline, the site's control radius */
+.t3-arrows {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 
-.t2-card {
-  position: relative;
+.t3-arrows button {
+  display: grid;
+  place-items: center;
+  width: var(--btn-h);
+  height: var(--btn-h);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-ui);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    opacity 200ms ease,
+    transform 160ms ease-out;
+}
+
+.t3-arrows button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.t3-arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .t3-arrows button:not(:disabled):hover {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--paper);
+  }
+}
+
+.t3-arrow {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ============ the row ============ */
+
+/* At rest the row starts on the page's first grid line (a sixth of the
+   way in), so it opens with air on its left; once scrolled, the cards snap
+   to the gutter like everything else. It runs off the screen's right edge. */
+.t3-track {
+  display: flex;
+  gap: clamp(0.75rem, 1.2vw, 1rem);
+  padding: 0 var(--gutter) 0.5rem calc(100vw / 6);
+  scroll-padding-inline: calc(100vw / 6) var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.t3-track::-webkit-scrollbar {
+  display: none;
+}
+
+.t3-track:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.t3-card {
+  flex: 0 0 clamp(17.5rem, 27vw, 24rem);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  /* landscape, like a card you could pick up */
-  aspect-ratio: 3 / 2;
   margin: 0;
-  padding: clamp(2.25rem, 3vw, 3rem) clamp(1.5rem, 2.2vw, 2.25rem);
+  padding: clamp(1.4rem, 2vw, 1.85rem);
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
-  text-align: center;
-  /* --x and --lean are written by the drag physics. No transition: it
-     would fight the per-frame updates. */
-  transform: translate3d(var(--x, 0px), 0, 0)
-    rotate(calc(var(--tilt) + var(--lean, 0deg)));
-  cursor: grab;
-  user-select: none;
-  /* a finger still scrolls the page vertically; sideways moves the card */
-  touch-action: pan-y;
-  box-shadow:
-    0 1px 2px rgba(0, 20, 50, 0.12),
-    0 24px 48px -22px rgba(0, 20, 50, 0.4);
-  /* The lift (below) is on `scale`, a separate property from the per-frame
-     transform, so it can ease without fighting the physics. Put down
-     faster than picked up. */
-  transition:
-    scale 220ms cubic-bezier(0.23, 1, 0.32, 1),
-    box-shadow 220ms ease;
+  background: color-mix(in srgb, var(--pure) 40%, transparent);
+  scroll-snap-align: start;
+  min-height: clamp(19rem, 26vw, 23rem);
 }
 
-.t2-card:nth-child(1) {
-  --tilt: -4deg;
-  grid-area: 1 / 1 / auto / span 12;
-}
-
-/* the lower pair: over the top row, by about a fifth of a card */
-.t2-card:nth-child(2) {
-  --tilt: 3deg;
-  grid-area: 2 / 8 / auto / span 12;
-  margin-top: -3.25rem;
-  z-index: 2;
-}
-
-/* the small top offsets keep the row from sitting on a ruled line */
-.t2-card:nth-child(3) {
-  --tilt: -2deg;
-  grid-area: 1 / 15 / auto / span 12;
-  margin-top: 1.75rem;
-}
-
-.t2-card:nth-child(4) {
-  --tilt: 4deg;
-  grid-area: 2 / 22 / auto / span 12;
-  margin-top: -2.25rem;
-  z-index: 2;
-}
-
-.t2-card:nth-child(5) {
-  --tilt: -3deg;
-  grid-area: 1 / 29 / auto / span 12;
-  margin-top: 0.5rem;
-}
-
-/* Picked up: it comes off the table a little — slightly larger, its
-   shadow longer and softer, as if lifted toward you. Never moved up the
-   stack: a card taken from underneath stays underneath. */
-.t2-card.is-held {
-  cursor: grabbing;
-  scale: 1.025;
-  box-shadow:
-    0 2px 4px rgba(0, 20, 50, 0.1),
-    0 40px 64px -24px rgba(0, 20, 50, 0.45);
-  transition:
-    scale 300ms cubic-bezier(0.23, 1, 0.32, 1),
-    box-shadow 300ms ease;
-}
-
-.t2-card.is-paper.is-held {
-  box-shadow:
-    0 0 0 1px rgba(0, 36, 89, 0.08),
-    0 2px 4px rgba(0, 20, 50, 0.08),
-    0 40px 64px -24px rgba(0, 20, 50, 0.38);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .t2-card,
-  .t2-card.is-held {
-    transition: box-shadow 220ms ease;
-  }
-
-  .t2-card.is-held {
-    scale: none;
-  }
-}
-
-/* a card with nowhere to travel is not offered as draggable */
-.t2-card.is-fixed {
-  cursor: auto;
-  touch-action: auto;
-}
-
-/* two grounds, alternating: the brand navy, and a paper brighter than the
-   section's bone so it lifts off the table instead of greying into it */
-.t2-card.is-navy {
-  --fg: var(--on-blue);
-  --muted: var(--on-blue-muted);
-  background: var(--navy);
-  color: var(--fg);
-}
-
-.t2-card.is-paper {
-  /* the same paper white as the service card titles (v1's --marble) */
-  background: var(--marble);
-  color: var(--fg);
-  box-shadow:
-    0 0 0 1px rgba(0, 36, 89, 0.08),
-    0 1px 2px rgba(0, 20, 50, 0.1),
-    0 24px 48px -22px rgba(0, 20, 50, 0.32);
-}
-
-/* --- the marks: one pair in each far corner --- */
-
-/* the one accent on the card: the brighter blue, on both grounds */
-.t2-marks {
-  position: absolute;
-  /* sized to the smaller card: any larger and they touch the quote */
-  width: clamp(1.1rem, 1.4vw, 1.4rem);
+.t3-marks {
+  width: 1.6rem;
   height: auto;
-  fill: var(--accent2);
+  fill: var(--fg);
+  opacity: 0.18;
 }
 
-/* opening pair, bottom-left */
-.t2-marks-open {
-  left: 1rem;
-  bottom: 1rem;
+.t3-quote blockquote {
+  margin: 1.25rem 0 0;
+  flex: 1;
 }
 
-/* the same drawing turned half a circle reads as the closing pair */
-.t2-marks-close {
-  right: 1rem;
-  top: 1rem;
-  transform: rotate(180deg);
-}
-
-/* --- the words --- */
-
-.t2-quote {
-  margin: 0;
-}
-
-.t2-quote p {
+.t3-quote p {
   margin: 0;
   font-family: var(--display);
-  font-weight: 500;
-  /* one step down the scale: the card is a quarter of the table now */
   font-size: var(--t-lg);
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
   color: var(--fg);
+  text-wrap: pretty;
 }
 
-.t2-author {
+/* who said it, on a hairline at the card's foot */
+.t3-author {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-top: clamp(1.1rem, 1.6vw, 1.6rem);
+  gap: 0.3rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
 }
 
-.t2-name {
+.t3-name {
   font-size: var(--t-base);
   font-weight: 500;
   color: var(--fg);
 }
 
-/* the page's mono voice, as every other small label on the site */
-.t2-role {
+.t3-role {
   font-family: var(--font-mono);
   font-size: var(--label-size);
   text-transform: uppercase;
@@ -218,54 +153,110 @@
   color: var(--muted);
 }
 
-/* --- tablet: two columns, still scattered --- */
+/* ============ the video card ============ */
 
-@media (max-width: 1000px) {
-  /* a zigzag down the page, each card tucked over the one before */
-  .t2-table {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
+.t3-video {
+  /* a reel is portrait: the same height as the quotes, narrower, and the
+     video fills the whole card */
+  flex-basis: clamp(13rem, 18vw, 16rem);
+  padding: 0;
+  overflow: hidden;
+}
 
-  .t2-card:nth-child(n) {
-    margin-top: -1.5rem;
-    z-index: auto;
-  }
+.t3-frame {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 1px);
+  background: var(--ink);
+}
 
-  .t2-card:first-child {
-    margin-top: 0;
-  }
+.t3-frame video,
+.t3-play img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-  .t2-card:nth-child(odd) {
-    grid-column: 1 / span 6;
-    grid-row: auto;
-  }
+.t3-play {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
 
-  .t2-card:nth-child(even) {
-    grid-column: 3 / span 6;
-    grid-row: auto;
+/* the play mark: a bone disc in the middle, growing a touch on hover */
+.t3-play-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: -1.75rem 0 0 -1.75rem;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--paper-fg);
+  box-shadow: 0 10px 30px -10px rgba(5, 10, 20, 0.5);
+  transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.t3-play-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: 0.15rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .t3-play:hover .t3-play-icon {
+    transform: scale(1.08);
   }
 }
 
-/* --- phone: one column, a lighter tilt, no overlap --- */
+.t3-play:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -4px;
+}
+
+.t3-video .t3-author {
+  margin: 0.9rem 0.6rem 0.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t3-arrows button,
+  .t3-play-icon {
+    transition: none;
+  }
+}
+
+/* ============ responsive ============ */
 
 @media (max-width: 600px) {
-  .t2-table {
-    display: flex;
+  .t3-head {
+    align-items: flex-start;
     flex-direction: column;
     gap: 1.25rem;
   }
 
-  .t2-card:nth-child(n) {
-    margin-top: 0;
-    aspect-ratio: auto;
-    min-height: 15rem;
+  .t3-track {
+    padding-left: var(--gutter);
+    scroll-padding-inline: var(--gutter);
   }
 
-  .t2-card:nth-child(odd) {
-    --tilt: -1.5deg;
+  .t3-card {
+    flex-basis: 82vw;
   }
+}
 
-  .t2-card:nth-child(even) {
-    --tilt: 1.5deg;
+/* desktop: the row fades into the page at both ends, so cards slide in
+   and out of the ground rather than being cut off at the screen's edge.
+   The left fade ends on the first grid line, where the first card rests. */
+@media (min-width: 601px) {
+  .t3-track {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(100vw / 6), #000 calc(100% - 9rem), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 calc(100vw / 6), #000 calc(100% - 9rem), transparent 100%);
   }
 }

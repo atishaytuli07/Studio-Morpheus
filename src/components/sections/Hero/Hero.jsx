@@ -179,8 +179,12 @@ export default function Hero() {
       <div className="h2-content">
         <h1 className="h2-copy" aria-label={HERO_LINES.join(" ")}>
           {HERO_LINES.map((text) => (
-            <span className="h2-line" key={text} aria-hidden="true">
-              <span className="h2-line-inner">{text}</span>
+            /* the space keeps the lines apart as text ("dreams, we"),
+               not only on screen */
+            <span key={text}>
+              <span className="h2-line" aria-hidden="true">
+                <span className="h2-line-inner">{text}</span>
+              </span>{" "}
             </span>
           ))}
         </h1>
@@ -188,13 +192,13 @@ export default function Hero() {
 
       <div className="h2-meta">
         <p>est. 2024</p>
-        <p>the greek god of dreams</p>
+        <p>creative studio, ahmedabad</p>
         <p>available for work</p>
       </div>
 
       {/* wordmark as vector outlines, one path per glyph — the same technique
           monolog uses, so it stays crisp at any size and needs no webfont */}
-      <div className="h2-wordmark" ref={wrapRef} role="img" aria-label="morpheus">
+      <div className="h2-wordmark" ref={wrapRef} role="img" aria-label="studio morpheus.">
         <svg
           className="h2-wordmark-svg"
           ref={svgRef}

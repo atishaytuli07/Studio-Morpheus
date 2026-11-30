@@ -1,0 +1,79 @@
+/* The work library. The heading on the navy ground, centred and compact;
+   the cards on bone, close to the edges, two to a row. */
+
+.wk-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  /* clears the nav bar */
+  padding: clamp(8rem, 13vw, 10.5rem) var(--gutter) clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.wk-label {
+  margin: 0 0 1rem;
+  animation: wk-fade 0.9s var(--ease) 0.1s both;
+}
+
+.wk-title {
+  animation: wk-fade 1s var(--ease) 0.2s both;
+}
+
+.wk-dot {
+  color: #2563eb; /* the statement's vivid blue: 4.40:1 on bone */
+}
+
+.wk-lead {
+  max-width: 26em;
+  margin: 1.5rem 0 0;
+  font-size: var(--t-xl);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+  text-wrap: balance;
+  animation: wk-fade 1s var(--ease) 0.32s both;
+}
+
+/* ============ the grid ============ */
+
+.wk-grid-wrap {
+  position: relative;
+  z-index: 1;
+  /* the cards sit near the edges: the pictures lead, not the margins */
+  padding: clamp(0.5rem, 0.85vw, 0.75rem) clamp(0.5rem, 0.85vw, 0.75rem) var(--section-y);
+}
+
+.wk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(0.5rem, 0.85vw, 0.75rem);
+  row-gap: clamp(1.75rem, 2.6vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@keyframes wk-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-label,
+  .wk-title,
+  .wk-lead {
+    animation: none;
+  }
+}
+
+/* phone: one card to a row */
+@media (max-width: 700px) {
+  .wk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

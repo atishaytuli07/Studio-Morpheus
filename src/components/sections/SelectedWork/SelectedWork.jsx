@@ -4,14 +4,16 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import { mountParallax } from "@/lib/parallax";
-import { ArrowIcon } from "@/components/ui/Icons";
 import Button from "@/components/ui/Button";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { PROJECTS } from "@/content/projects";
+import WorkCard from "@/components/ui/WorkCard/WorkCard";
+import { WORK, FEATURED } from "@/content/work";
+import { WORK_HREF } from "@/content/site";
 import "./SelectedWork.css";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const FEATURED_WORK = FEATURED.map((slug) => WORK.find((w) => w.slug === slug));
 
 export default function SelectedWork() {
   const ref = useRef(null);
@@ -41,11 +43,8 @@ export default function SelectedWork() {
       );
     }, section);
 
-    // the images drift slower than the page — depth, not motion
-    const stopParallax = mountParallax(section);
 
     return () => {
-      stopParallax();
       ctx.revert();
     };
   }, []);
@@ -54,38 +53,23 @@ export default function SelectedWork() {
     <section className="w2 theme-paper" id="work" ref={ref}>
       <header className="w2-head">
         <div>
-          <SectionHeading label="[ 03 · selected work ]" title="Selected Work" className="w2-label" />
+          <SectionHeading label="[ ०३ · चुनिंदा काम ]" title="Selected work" className="w2-label" />
         </div>
         <p className="w2-count" aria-hidden="true">
-          ({String(PROJECTS.length).padStart(2, "0")})
+          ({String(FEATURED_WORK.length).padStart(2, "0")})
         </p>
       </header>
 
-      <div className="w2-grid">
-        {PROJECTS.map((p) => {
-          return (
-          <article className={`w2-card${p.full ? " is-full" : ""}`} key={p.title}>
-            {/* the whole card is the link, as on the reference: frame,
-                title and tags are one target */}
-            <a className="w2-link" href="/work">
-              <figure className="w2-media">
-                <div className="w2-zoom">
-                  <img src={p.src} alt="" data-speed="0.30" loading="lazy" />
-                </div>
-              </figure>
-              <h3 className="w2-title">
-                {p.title}
-                {/* says "this opens" on hover; hidden from screen readers */}
-                <ArrowIcon className="w2-arrow" strokeWidth={1.6} hidden />
-              </h3>
-              <p className="w2-tags">{p.tags}</p>
-            </a>
-          </article>
-          );
-        })}
-      </div>
+      {/* the Work page's own cards, two to a row */}
+      <ul className="w2-grid">
+        {FEATURED_WORK.map((w) => (
+          <li className="w2-card" key={w.slug}>
+            <WorkCard work={w} headingLevel={3} />
+          </li>
+        ))}
+      </ul>
 
-      <Button href="/work" variant="dark" className="w2-all">
+      <Button href={WORK_HREF} variant="dark" className="w2-all">
         View all work
       </Button>
     </section>

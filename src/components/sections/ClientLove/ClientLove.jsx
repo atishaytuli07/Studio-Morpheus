@@ -1,248 +1,124 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import SectionHeading from "@/components/ui/SectionHeading";
-import { TESTIMONIALS } from "@/content/testimonials";
+import { TESTIMONIAL_RUN } from "@/content/testimonials";
 import "./ClientLove.css";
 
-/* the feel of the table: how quickly a thrown card slows, how much of its
-   speed it keeps when it meets an edge, how far it leans into its motion */
-const FRICTION = 3.2; // per second — higher stops sooner
-const BOUNCE = 0.35;
-const LEAN = 0.012; // degrees per px/s
-const MAX_LEAN = 7;
-const EDGE = 12; // px kept clear of the screen edge
+/* a plain horizontal arrow for the row's two buttons */
+const Arrow = ({ back }) => (
+  <svg className="t3-arrow" viewBox="0 0 16 16" aria-hidden="true" style={back ? { transform: "scaleX(-1)" } : undefined}>
+    <path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  </svg>
+);
 
-/* the others: while one card is dragged, the rest are tugged a little the
-   same way — less the further away they sit — and spring back home */
-const TUG = 0.24; // share of the drag a touching neighbour follows
-const TUG_REACH = 420; // px — the distance at which the tug has halved
-const TUG_MAX = 80; // px — never further than this from home
-const SPRING = 110; // pull toward home
-const DAMPING = 13; // a little under critical: one soft overshoot
-
-const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
-
-/* A pair of drawn quote marks: the display face is not guaranteed to carry
-   the curly glyphs at this weight, and a fallback would show. */
+/* A pair of drawn quote marks (the display face may not carry the curly
+   glyphs at this weight, and a fallback would show) */
 const Marks = ({ className }) => (
   <svg className={className} viewBox="0 0 28 22" aria-hidden="true">
     <path d="M0 22V12.5C0 5.6 3.6 1.4 10.8 0l1.2 3.6C8.6 4.6 6.9 6.7 6.8 10H12v12H0Zm16 0V12.5C16 5.6 19.6 1.4 26.8 0L28 3.6c-3.4 1-5.1 3.1-5.2 6.4H28v12H16Z" />
   </svg>
 );
 
-/* Scattered cards, as if dropped on a table — Griflan's "Client
-   Confessions". No pin, no carousel, no scroll animation, nothing on hover.
-   The one interaction is physical: take a card and slide or throw it along
-   the table, left or right, as far as either edge. It keeps its momentum,
-   leans into the motion, slows by friction and knocks softly off the edge.
-   The other cards feel it: they are tugged a little the same way and then
-   spring back to where they were. Sideways only, and it never changes
-   which card is on top. */
-export default function ClientLove() {
+/* A video testimonial: just the video, the full height of the card, with
+   a play button.
+   Plays with sound and the browser's own controls once asked; nothing
+   loads before that. */
+function VideoCard({ item }) {
   const ref = useRef(null);
+  const [on, setOn] = useState(false);
+  const play = () => {
+    setOn(true);
+    requestAnimationFrame(() => ref.current?.play().catch(() => {}));
+  };
+  return (
+    <figure className="t3-card t3-video">
+      <div className="t3-frame">
+        {on ? (
+          <video ref={ref} src={item.src} poster={item.poster} controls playsInline />
+        ) : (
+          <button type="button" className="t3-play" onClick={play} aria-label={`Play ${item.name}'s video`}>
+            <img src={item.poster} alt="" loading="lazy" />
+            <span className="t3-play-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16">
+                <path d="M5 3.5v9l7.5-4.5z" fill="currentColor" />
+              </svg>
+            </span>
+          </button>
+        )}
+      </div>
+    </figure>
+  );
+}
+
+/* Client love: simple cards on bone, in one row that scrolls sideways
+   (a swipe, a trackpad, or the two arrows). Two written words, then a
+   video, and again. Same ground, same ink, same frame as the work cards. */
+export default function ClientLove() {
+  const trackRef = useRef(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
 
   useEffect(() => {
-    const section = ref.current;
-    if (!section) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cards = [...section.querySelectorAll(".t2-card")].map((el) => ({
-      el,
-      x: 0,
-      v: 0, // px per second
-      home: 0, // where it rests; moves when the card itself is dragged
-      cx: 0, // resting centre, for distance to the dragged card
-      thrown: false, // coasting after a release, not yet settled
-      held: false,
-      fixed: false,
-      min: 0,
-      max: 0,
-    }));
-
-    const draw = (c) => {
-      const lean = clamp(c.v * LEAN, -MAX_LEAN, MAX_LEAN);
-      c.el.style.setProperty("--x", `${c.x.toFixed(1)}px`);
-      c.el.style.setProperty("--lean", `${lean.toFixed(2)}deg`);
-    };
-
-    /* how far each card may travel: from the screen's left edge to its
-       right. offsetLeft ignores transforms, so it is the resting place. */
-    const measure = () => {
-      cards.forEach((c) => {
-        // offsetLeft is measured from the offset parent (the section), not
-        // from the table — adding the table's inset would count it twice
-        const left = c.el.offsetParent.getBoundingClientRect().left + c.el.offsetLeft;
-        c.min = EDGE - left;
-        c.max = window.innerWidth - EDGE - left - c.el.offsetWidth;
-        // nowhere to go (a full-width card on a phone): leave it be
-        c.fixed = c.max - c.min < 24;
-        c.x = c.fixed ? 0 : clamp(c.x, c.min, c.max);
-        c.home = c.x;
-        c.cx = left + c.el.offsetWidth / 2;
-        c.el.classList.toggle("is-fixed", c.fixed);
-        draw(c);
-      });
-    };
-
-    // one loop for every card, running only while something is moving
-    let raf = 0;
-    let last = 0;
-    const step = (now) => {
-      const dt = Math.min(0.032, (now - last) / 1000);
-      last = now;
-      let alive = false;
-      const held = cards.find((c) => c.held);
-      cards.forEach((c) => {
-        if (c.fixed) return;
-        if (c.held) {
-          alive = true;
-          // the lean relaxes while the card is held still
-          c.v *= Math.exp(-12 * dt);
-          draw(c);
-          return;
-        }
-
-        if (!c.thrown) {
-          // a card at rest: sprung to its home, tugged by whatever is held
-          let target = c.home;
-          if (held) {
-            const reach = Math.abs(held.cx + held.x - (c.cx + c.home));
-            const pull = (held.x - held.grabX) * TUG * (1 / (1 + reach / TUG_REACH));
-            target = clamp(c.home + clamp(pull, -TUG_MAX, TUG_MAX), c.min, c.max);
-          }
-          const off = c.x - target;
-          if (!held && Math.abs(off) < 0.3 && Math.abs(c.v) < 4) {
-            if (off !== 0 || c.v !== 0) {
-              c.x = target;
-              c.v = 0;
-              draw(c);
-            }
-            return;
-          }
-          alive = true;
-          c.v += (-SPRING * off - DAMPING * c.v) * dt;
-          c.x += c.v * dt;
-          draw(c);
-          return;
-        }
-
-        // thrown: coast on friction, and make wherever it stops its home
-        if (Math.abs(c.v) < 4) {
-          c.v = 0;
-          c.thrown = false;
-          c.home = c.x;
-          draw(c);
-          return;
-        }
-        alive = true;
-        c.x += c.v * dt;
-        c.v *= Math.exp(-FRICTION * dt);
-        if (c.x < c.min) {
-          c.x = c.min;
-          c.v = Math.abs(c.v) * BOUNCE;
-        } else if (c.x > c.max) {
-          c.x = c.max;
-          c.v = -Math.abs(c.v) * BOUNCE;
-        }
-        draw(c);
-      });
-      raf = alive ? requestAnimationFrame(step) : 0;
-    };
-    const wake = () => {
-      if (raf) return;
-      last = performance.now();
-      raf = requestAnimationFrame(step);
-    };
-
-    const stops = cards.map((c) => {
-      let px = 0;
-      let pt = 0;
-      const down = (e) => {
-        if (c.fixed || (e.pointerType === "mouse" && e.button !== 0)) return;
-        // one card at a time: a second finger does not start a second drag
-        if (cards.some((o) => o.held)) return;
-        c.held = true;
-        c.thrown = false;
-        c.grabX = c.x;
-        c.v = 0;
-        px = e.clientX;
-        pt = e.timeStamp;
-        c.el.setPointerCapture(e.pointerId);
-        c.el.classList.add("is-held");
-        wake();
-      };
-      const move = (e) => {
-        if (!c.held) return;
-        const dx = e.clientX - px;
-        const dt = Math.max(1, e.timeStamp - pt) / 1000;
-        px = e.clientX;
-        pt = e.timeStamp;
-        // past an edge the card resists instead of stopping dead
-        const next = c.x + dx;
-        if (next < c.min) c.x = c.min + (next - c.min) * 0.3;
-        else if (next > c.max) c.x = c.max + (next - c.max) * 0.3;
-        else c.x = next;
-        // smoothed, so one jittery sample cannot become the throw
-        c.v = c.v * 0.6 + (dx / dt) * 0.4;
-      };
-      const up = () => {
-        if (!c.held) return;
-        c.held = false;
-        c.el.classList.remove("is-held");
-        if (reduced) c.v = 0;
-        c.thrown = true;
-        // let go beyond an edge: come back to it
-        c.x = clamp(c.x, c.min, c.max);
-        draw(c);
-        wake();
-      };
-      c.el.addEventListener("pointerdown", down);
-      c.el.addEventListener("pointermove", move);
-      c.el.addEventListener("pointerup", up);
-      c.el.addEventListener("pointercancel", up);
-      return () => {
-        c.el.removeEventListener("pointerdown", down);
-        c.el.removeEventListener("pointermove", move);
-        c.el.removeEventListener("pointerup", up);
-        c.el.removeEventListener("pointercancel", up);
-      };
-    });
-
-    measure();
-    window.addEventListener("resize", measure);
-
+    const t = trackRef.current;
+    if (!t) return;
+    const read = () =>
+      setEdge({ start: t.scrollLeft < 8, end: t.scrollLeft + t.clientWidth > t.scrollWidth - 8 });
+    read();
+    t.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("resize", read);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", measure);
-      stops.forEach((stop) => stop());
+      t.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
     };
   }, []);
 
+  // one card's width (plus the gap) per press
+  const go = (dir) => {
+    const t = trackRef.current;
+    const card = t?.querySelector(".t3-card");
+    if (!t || !card) return;
+    const gap = parseFloat(getComputedStyle(t).columnGap) || 0;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    t.scrollBy({ left: dir * (card.offsetWidth + gap), behavior: smooth ? "smooth" : "auto" });
+  };
+
   return (
-    <section className="t2 theme-paper" ref={ref}>
-      <header className="t2-head">
-        <SectionHeading label="[ 05 · client love ]" title="Client love" className="t2-label" />
+    <section className="t3 theme-paper" aria-labelledby="t3-title">
+      <header className="t3-head">
+        <div>
+          <SectionHeading
+            label="[ ०५ · क्लाइंट्स का प्यार ]"
+            title={<span id="t3-title">Client love</span>}
+          />
+        </div>
+        <div className="t3-arrows">
+          <button type="button" onClick={() => go(-1)} disabled={edge.start} aria-label="Previous">
+            <Arrow back />
+          </button>
+          <button type="button" onClick={() => go(1)} disabled={edge.end} aria-label="Next">
+            <Arrow />
+          </button>
+        </div>
       </header>
 
-      <div className="t2-table">
-        {TESTIMONIALS.map((q, i) => (
-          <figure
-            className={`t2-card ${i % 2 === 0 ? "is-navy" : "is-paper"}`}
-            key={i}
-          >
-            <Marks className="t2-marks t2-marks-open" />
-            <blockquote className="t2-quote">
-              <p>{q.quote}</p>
-            </blockquote>
-            <figcaption className="t2-author">
-              <span className="t2-name">{q.name}</span>
-              <span className="t2-role">{q.role}</span>
-            </figcaption>
-            <Marks className="t2-marks t2-marks-close" />
-          </figure>
-        ))}
+      <div className="t3-track" ref={trackRef} tabIndex={0} aria-label="Client testimonials">
+        {TESTIMONIAL_RUN.map((item, i) =>
+          item.kind === "video" ? (
+            <VideoCard item={item} key={i} />
+          ) : (
+            <figure className="t3-card t3-quote" key={i}>
+              <Marks className="t3-marks" />
+              <blockquote>
+                <p>{item.quote}</p>
+              </blockquote>
+              <figcaption className="t3-author">
+                <span className="t3-name">{item.name}</span>
+                <span className="t3-role">{item.role}</span>
+              </figcaption>
+            </figure>
+          )
+        )}
       </div>
     </section>
   );

@@ -28,27 +28,39 @@ const DARK = [
   ".l2", // loader
   ".h2", // hero
   ".f2", // footer
-  ".t2-card.is-navy",
-  ".s2-card",
-  '.gn[data-state="top"]', // the original bar, over the hero
+  ".s4-link", // a service card
+  '.gn[data-state="top"]:not([data-tone="paper"])', // the original bar, over the hero
   ".w2-all",
   ".c2",
   ".r2-frame",
   ".w2-media",
+  ".nf", // the 404
+  ".ph", // a page's opening
+  ".st-how", // the studio's steps
+  ".wk-media", // work cards and project pictures
+  ".pj-media",
+  ".pj-next-media",
+  ".t3-frame",
 ].join(",");
 
 const LIGHT = [
   ".theme-paper",
-  ".t2-card.is-paper",
+  '.gn[data-tone="paper"]',
   ".f2-btn",
   '.gn:not([data-state="top"])', // on glass
   ".gn-cta",
   ".r2-mute",
+  ".nf-cta",
 ].join(",");
 
+/* the tag's words; they run through the tag like a ticker */
 const LABELS = [
-  [".w2-link", "View"],
-  [".t2-card:not(.is-fixed)", "Drag"],
+  [".wk-card", "View work"],
+  [".pj-next-link", "Next project"],
+  [".t3-play", "Play video"],
+  [".t3-track", "Drag"],
+  [".r2-frame", "Play reel"],
+  [".s4-link", "Start a project"],
 ];
 
 const SPRING = { k: 350, c: 28, m: 0.5 };
@@ -123,7 +135,26 @@ export default function Cursor() {
           break;
         }
       }
-      if (text) labelEl.textContent = text;
+      // the words, four times in a row ("PLAY REEL PLAY REEL ..."), twice
+      // over, so the run can slide half its width and loop without a seam
+      if (text && labelEl.dataset.text !== text) {
+        labelEl.dataset.text = text;
+        const run = Array(4).fill(`${text} `).join("");
+        labelEl.innerHTML = "";
+        const track = document.createElement("span");
+        track.className = "cur-run";
+        for (let k = 0; k < 2; k++) {
+          const s = document.createElement("span");
+          s.textContent = run;
+          track.appendChild(s);
+        }
+        // a window inside the solid tag: the words fade at its edges, the
+        // tag itself stays crisp
+        const win = document.createElement("span");
+        win.className = "cur-window";
+        win.appendChild(track);
+        labelEl.appendChild(win);
+      }
       el.classList.toggle("has-label", !!text);
     };
 

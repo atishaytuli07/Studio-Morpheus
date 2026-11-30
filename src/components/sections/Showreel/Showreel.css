@@ -96,9 +96,9 @@
   top: 50%;
   transform: translate(-50%, -50%);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--label-size);
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--label-tracking);
   color: var(--on-blue);
   padding: 0.5rem 0.8rem;
   border: 1px solid var(--on-blue-rule);

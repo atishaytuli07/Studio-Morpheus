@@ -1,0 +1,381 @@
+/* A project page. The bar and the hero over the navy ground; everything
+   after it on bone, closing on navy with the next project. */
+
+/* the page is bone, like the library's cards: the hero's thin frame is
+   bone too. Padding, not the hero's margin, makes the top of that frame:
+   a margin collapsed through to the body and showed its colour. */
+.pj {
+  position: relative;
+  z-index: 1;
+  --inset: clamp(0.5rem, 0.85vw, 0.75rem);
+  padding-top: var(--inset);
+  background: var(--paper);
+}
+
+/* ============ the bar ============ */
+
+/* fixed over the page; only its two controls take the pointer */
+.pj-bar {
+  position: fixed;
+  top: var(--inset);
+  left: var(--inset);
+  right: var(--inset);
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--inset);
+  pointer-events: none;
+}
+
+.pj-pill,
+.pj-close {
+  pointer-events: auto;
+}
+
+/* the name: the site's chip, in navy */
+.pj-pill {
+  display: inline-flex;
+  align-items: center;
+  height: var(--btn-h);
+  margin: 0;
+  padding: 0 1rem;
+  border-radius: var(--radius-ui);
+  background: var(--navy);
+  color: var(--paper);
+  font-size: var(--t-base);
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0, 10, 30, 0.18);
+}
+
+/* close: the button's own blue square, at the button's height */
+.pj-close {
+  display: grid;
+  place-items: center;
+  width: var(--btn-h);
+  height: var(--btn-h);
+  border-radius: var(--radius-ui);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 24px rgba(0, 10, 30, 0.18);
+  transition: transform 160ms ease-out;
+}
+
+.pj-close svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pj-close:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pj-close:hover svg {
+    transform: rotate(90deg);
+  }
+}
+
+.pj-close:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+
+/* ============ pictures ============ */
+
+.pj-media {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--navy);
+}
+
+.pj-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the cover, the whole first screen, inside a thin frame of the ground */
+.pj-hero {
+  height: calc(100svh - var(--inset) * 2);
+  margin: 0 var(--inset) var(--inset);
+  animation: pj-in 1.1s var(--ease) both;
+}
+
+/* ============ the opening ============ */
+
+.pj-open {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: clamp(1.25rem, 2.4vw, 2.25rem);
+  padding: var(--section-y) var(--gutter) clamp(3rem, 5vw, 4.5rem);
+}
+
+.pj-kicker {
+  grid-column: 1 / -1;
+  margin: 0 0 1.5rem;
+}
+
+/* the project in one paragraph: large, on four of six columns */
+.pj-intro {
+  grid-column: 1 / span 4;
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--t-2xl);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+
+.pj-facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(1.25rem, 2.4vw, 2.25rem);
+  margin: clamp(2.5rem, 4vw, 3.5rem) 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.pj-facts > div {
+  padding-top: 0.9rem;
+}
+
+.pj-facts dt {
+  margin-bottom: 0.45rem;
+}
+
+.pj-facts dd {
+  margin: 0;
+  font-size: var(--t-base);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+.pj-facts a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ============ the gallery ============ */
+
+.pj-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--inset);
+  padding: 0 var(--inset);
+}
+
+.pj-full {
+  aspect-ratio: 16 / 9;
+}
+
+.pj-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--inset);
+}
+
+.pj-pair .pj-media {
+  aspect-ratio: 4 / 5;
+}
+
+/* ============ the story ============ */
+
+.pj-story {
+  padding: var(--section-y) var(--gutter);
+}
+
+/* one narrow column, centred: long reading wants a short line */
+.pj-story-col {
+  max-width: 38rem;
+  margin: 0 auto;
+}
+
+.pj-story-label {
+  margin: 0 0 2rem;
+}
+
+.pj-part + .pj-part {
+  margin-top: 2.25rem;
+}
+
+.pj-part-title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+}
+
+/* Long reading: the full navy ink (12.6:1), not the muted blue, which is
+   for short supporting lines. A little more leading and less tightening
+   than the short paragraphs elsewhere, so line after line stays easy. */
+.pj-part p {
+  margin: 0;
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: 1.65;
+  letter-spacing: -0.005em;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+
+.pj-part p + p {
+  margin-top: 0.9rem;
+}
+
+/* ============ next project ============ */
+
+/* On bone, as the rest of the page: a hairline head (the label, and the
+   way back to every project), then the next project as one wide card in
+   the library's own language: the picture, then the client in blue and
+   the headline, with an arrow that leans in on hover. */
+.pj-next {
+  padding: clamp(3rem, 5vw, 4.5rem) var(--inset) var(--section-y);
+}
+
+.pj-next-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 calc(var(--gutter) - var(--inset)) 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.pj-next-head .label {
+  margin: 0;
+}
+
+.pj-next-link {
+  display: block;
+  color: var(--fg);
+}
+
+.pj-next-media {
+  aspect-ratio: 21 / 9;
+}
+
+.pj-next-media img {
+  transition: transform 900ms var(--ease);
+}
+
+.pj-next-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  padding: 1.25rem calc(var(--gutter) - var(--inset)) 0;
+}
+
+.pj-next-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.pj-next-client {
+  font-size: var(--t-base);
+  font-weight: 500;
+  color: #2563eb; /* the statement's vivid blue: 4.40:1 on bone */
+}
+
+.pj-next-title {
+  margin-top: 0.35rem;
+  font-family: var(--display);
+  font-size: var(--t-statement);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.pj-next-arrow {
+  flex-shrink: 0;
+  width: clamp(2rem, 3.4vw, 3rem);
+  height: clamp(2rem, 3.4vw, 3rem);
+  transition: transform 450ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pj-next-link:hover .pj-next-media img {
+    transform: scale(1.03);
+  }
+
+  .pj-next-link:hover .pj-next-arrow {
+    transform: translate(0.25rem, -0.25rem);
+  }
+}
+
+.pj-next-link:focus-visible {
+  outline: none;
+}
+
+.pj-next-link:focus-visible .pj-next-media {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+@keyframes pj-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-hero {
+    animation: none;
+  }
+
+  .pj-close,
+  .pj-close svg,
+  .pj-next-media img,
+  .pj-next-arrow {
+    transition: none;
+  }
+}
+
+/* ============ responsive ============ */
+
+@media (max-width: 900px) {
+  .pj-intro {
+    grid-column: 1 / -1;
+  }
+
+  .pj-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1rem;
+  }
+
+}
+
+@media (max-width: 600px) {
+  .pj-hero {
+    height: 70svh;
+  }
+
+  .pj-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pj-pair .pj-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .pj-full {
+    aspect-ratio: 4 / 3;
+  }
+
+  .pj-next-media {
+    aspect-ratio: 4 / 3;
+  }
+}

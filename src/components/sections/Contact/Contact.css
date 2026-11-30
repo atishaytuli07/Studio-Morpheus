@@ -1,0 +1,301 @@
+/* The contact page's body on bone (.theme-paper). */
+
+.ct {
+  position: relative;
+  z-index: 1;
+  padding: var(--section-y) var(--gutter);
+}
+
+.ct .label {
+  margin: 0 0 1.25rem;
+}
+
+/* reach-us on the first three of six columns, the brief on the last three */
+.ct-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+
+/* ============ reach us ============ */
+
+.ct-email {
+  position: relative;
+  display: inline-block;
+  font-family: var(--display);
+  /* sized so the whole address holds one line beside the brief */
+  font-size: clamp(1.5rem, 2.3vw, 2.4rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--fg);
+}
+
+/* the underline draws in under the address on hover, like every text link */
+.ct-email::after,
+.ct-lines a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.08em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.ct-lines a {
+  position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ct-email:hover::after,
+  .ct-lines a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+    transition-duration: 350ms;
+  }
+}
+
+.ct-email:focus-visible::after,
+.ct-lines a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.ct-lines {
+  margin: clamp(2rem, 4vw, 3.5rem) 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.ct-lines > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ct-lines dt {
+  margin: 0;
+}
+
+.ct-lines dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin: 0;
+  font-size: var(--t-body);
+  font-weight: 500;
+  color: var(--fg);
+}
+
+/* fingers need 44px: the address and the contact links grow on touch */
+@media (pointer: coarse) {
+  .ct-email,
+  .ct-lines a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* ============ the brief ============ */
+
+.ct-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--pure) 35%, transparent);
+}
+
+.ct-brief .label {
+  margin: 0;
+}
+
+.ct-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.ct-q {
+  padding: 0;
+  font-size: var(--t-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+}
+
+.ct-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ct-chip {
+  height: var(--btn-h);
+  padding: 0 0.95rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-ui);
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    transform 160ms ease-out;
+}
+
+.ct-chip:active {
+  transform: scale(0.97);
+}
+
+.ct-chip[aria-pressed="true"] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--paper);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ct-chip:hover {
+    border-color: var(--fg);
+  }
+}
+
+.ct-input {
+  width: 100%;
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--fg);
+  resize: vertical;
+  transition: border-color 200ms ease;
+}
+
+.ct-input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+.ct-input:focus {
+  outline: none;
+  border-bottom-color: var(--fg);
+}
+
+.ct-chip:focus-visible,
+.ct-send .button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.ct-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.ct-send .button {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ct-note {
+  margin: 0;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ============ what happens next ============ */
+
+.ct-next {
+  margin-top: var(--section-y);
+}
+
+.ct-next ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(1.25rem, 2.4vw, 2.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-next li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--fg);
+}
+
+.ct-n {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: var(--muted);
+}
+
+.ct-next-title {
+  font-size: var(--t-xl);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.ct-next-line {
+  font-size: var(--t-base);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-chip,
+  .ct-input,
+  .ct-email::after,
+  .ct-lines a::after {
+    transition: none;
+  }
+}
+
+/* ============ responsive ============ */
+
+@media (max-width: 900px) {
+  .ct-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(3rem, 8vw, 4rem);
+  }
+}
+
+@media (max-width: 640px) {
+  .ct-next ol {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.75rem;
+  }
+}

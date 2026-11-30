@@ -1,0 +1,254 @@
+/* The 404: one screen on the site's navy, the bar at the top, the line and
+   the way back set low, as the close sets its line. */
+
+.nf {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* the bar sits where the nav's bar sits on the home page: 1rem down,
+     its mark on the gutter */
+  padding: 1rem var(--gutter) clamp(2rem, 6svh, 4rem);
+  color: var(--fg);
+  overflow: clip;
+}
+
+/* --- the dream behind --- */
+
+/* The close's landscape, the soft copy only: atmosphere, never a picture to
+   look at. Faded out at the top so the bar sits on clear navy. Still: no
+   filter, no motion. */
+.nf-dream {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 10%, #000 55%, #000 85%, transparent);
+  mask-image: linear-gradient(to bottom, transparent 10%, #000 55%, #000 85%, transparent);
+}
+
+.nf-dream img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nf-bar,
+.nf-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* the screen sets its own spacing, not the sections' default */
+.nf-body {
+  padding: 0;
+}
+
+/* --- the bar --- */
+
+.nf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5rem;
+}
+
+/* the nav's brand, as it reads at the top of the home page */
+.nf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-size: var(--t-lg); /* a step up: the brand leads the bar */
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.nf-mark {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.nf-code {
+  margin: 0;
+}
+
+/* --- the line --- */
+
+.nf-label {
+  margin: 0 0 1.25rem;
+}
+
+/* The close's line: two rows, the first from the left and the second from
+   the right, so the sentence crosses the screen. A size under the close's,
+   so the way back still fits on a short laptop. */
+.nf-line {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: min(10vw, 19svh);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--fg);
+}
+
+.nf-row {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.24em;
+}
+
+.nf-row:last-child {
+  justify-content: flex-end;
+}
+
+/* Each word wakes once, in reading order: a soft copy (the glyphs drawn
+   only as a blurred shadow, painted once) hands over to the sharp one, and
+   the word settles from a touch large. Opacity and transform only, never
+   an animated blur. The hand-over is late and quick on both copies, as in
+   the close: a linear one shows a grey word, not a blurred one. */
+.nf-word {
+  position: relative;
+  display: inline-block;
+  transform-origin: 50% 60%;
+  animation: nf-settle 1100ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(250ms + var(--i) * 140ms);
+}
+
+.nf-word-sharp {
+  display: block;
+  animation: nf-sharp 1100ms cubic-bezier(0.55, 0, 1, 0.45) both;
+  animation-delay: calc(250ms + var(--i) * 140ms);
+}
+
+.nf-word-soft {
+  position: absolute;
+  inset: 0;
+  color: rgba(238, 237, 228, 0.9);
+  -webkit-text-fill-color: transparent;
+  text-shadow:
+    0 0 0.2em rgba(238, 237, 228, 0.5),
+    0 0 0.45em rgba(238, 237, 228, 0.3);
+  user-select: none;
+  animation: nf-soft 1100ms cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation-delay: calc(250ms + var(--i) * 140ms);
+}
+
+.nf-word-soft::before {
+  content: attr(data-w);
+}
+
+.nf-word-soft.has-dot::after {
+  content: ".";
+  text-shadow:
+    0 0 0.2em color-mix(in srgb, var(--accent2) 55%, transparent),
+    0 0 0.45em color-mix(in srgb, var(--accent2) 35%, transparent);
+}
+
+.nf-word-soft .nf-dot {
+  text-shadow:
+    0 0 0.2em color-mix(in srgb, var(--accent2) 55%, transparent),
+    0 0 0.45em color-mix(in srgb, var(--accent2) 35%, transparent);
+}
+
+/* the last full stop: the one point of colour */
+.nf-dot {
+  color: var(--accent2);
+}
+
+@keyframes nf-settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes nf-sharp {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nf-soft {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- the way back --- */
+
+.nf-foot {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
+  margin-top: clamp(2rem, 6svh, 3.5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.nf-text {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--t-base);
+  line-height: 1.5;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.nf-links {
+  display: flex;
+  gap: 1.75rem;
+  font-size: var(--t-base);
+}
+
+.nf-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* phones: the line a size up to fill the width, the way back stacked */
+@media (max-width: 600px) {
+  .nf-line {
+    font-size: 15vw;
+    line-height: 0.95;
+  }
+
+  .nf-foot {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  .nf-cta {
+    margin-top: 0.5rem;
+  }
+}
+
+/* no motion: the line simply in focus */
+@media (prefers-reduced-motion: reduce) {
+  .nf-word,
+  .nf-word-sharp {
+    animation: none;
+  }
+
+  .nf-word-soft {
+    display: none;
+  }
+}

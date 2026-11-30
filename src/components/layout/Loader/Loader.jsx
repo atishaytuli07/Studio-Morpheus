@@ -61,6 +61,18 @@ const centredWidth = () => {
 
 let played = false; // once per page load; a client-side return skips it
 
+/* Once per visit, not once per page load: coming back to home from the
+   studio or contact page (a full load) should not sit through the count
+   again. The boot script reads the same key, so the black never paints. */
+const SEEN_KEY = "l2-seen";
+const seenThisVisit = () => {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
 const Glyph = ({ glyph }) => (
   <path
     d={glyph.d}
@@ -91,7 +103,7 @@ export default function Loader() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // hidden, never removed: the node is React's, and React removes it
-    if (reduced || played) {
+    if (reduced || played || seenThisVisit()) {
       root.style.display = "none";
       window.__l2Unlock?.();
       openLoaderReveal(false);
@@ -237,6 +249,11 @@ export default function Loader() {
     const finish = () => {
       if (finished) return;
       finished = true;
+      try {
+        sessionStorage.setItem(SEEN_KEY, "1");
+      } catch {
+        /* storage blocked: it simply plays again next time */
+      }
       tail = gsap
         .timeline()
         .to(state, { p: 100, duration: 0.4, ease: "power2.out", onUpdate: paint })

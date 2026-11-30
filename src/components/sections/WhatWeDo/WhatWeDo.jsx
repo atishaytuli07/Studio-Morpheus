@@ -117,7 +117,9 @@ export default function WhatWeDo() {
     <section className="m2 theme-paper" id="what-we-do" ref={ref}>
       {/* the head: label and disc on one line, the statement under them */}
       <div className="m2-head">
-        <p className="label m2-label">[ 01 · what we do ]</p>
+        <p className="label m2-label" lang="hi">
+          [ ०१ · हम क्या करते हैं ]
+        </p>
 
         <div className="m2-badge" aria-hidden="true">
           {/* the ring spins; each letter sits at its own angle, pushed out to
@@ -141,7 +143,7 @@ export default function WhatWeDo() {
             <span key={i} aria-hidden="true">
               <span className={HIGHLIGHT.has(word) ? "m2-word is-hl" : "m2-word"}>
                 <span className="m2-base">{word}</span>
-                <span className="m2-fill">{word}</span>
+                <span className="m2-fill" data-w={word} />
                 {HIGHLIGHT.has(word) && <span className="hl-bar" />}
               </span>{" "}
             </span>

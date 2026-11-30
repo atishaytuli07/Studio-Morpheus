@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
+import { usePathname } from "next/navigation";
 
 import { loaderDone } from "@/lib/loaderGate";
 import { BrandMark } from "@/components/ui/Icons";
 import Button from "@/components/ui/Button";
-import { MAILTO, EMAIL, PHONE, SOCIALS, NAV_LINKS } from "@/content/site";
+import { MAILTO, EMAIL, PHONE, SOCIALS, NAV_LINKS, CTA_HREF } from "@/content/site";
 import "./Nav.css";
 
 /* the scroll at which the bar takes its glass and gathers into the pill */
@@ -28,7 +29,9 @@ const CLOSE_ON_SCROLL = 80;
    only its clip-path changes — full bar, pill, card — and the mark and the
    icon ride the pill's edges on transforms. So the shape change costs no
    layout at all: clip-path, transform and opacity, nothing else. */
-export default function Nav() {
+/* `tone="paper"` for a page that opens on bone instead of navy (the Work
+   library): the bar's links and button turn navy until it becomes glass. */
+export default function Nav({ tone }) {
   const ref = useRef(null);
   const burgerRef = useRef(null);
   const [compact, setCompact] = useState(false);
@@ -36,6 +39,14 @@ export default function Nav() {
   const [shown, setShown] = useState(false);
   const lenis = useLenis();
   const lenisRef = useRef(null);
+  /* On home the links to its own sections scroll there ("/#work" becomes
+     "#work"); on every other page they are plain links to the page. */
+  const here = usePathname();
+  const isHome = here === "/";
+  const links = NAV_LINKS.map((l) => ({
+    ...l,
+    href: isHome && l.href.startsWith("/#") ? l.href.slice(1) : l.href,
+  }));
   // set when a menu link was chosen: focus goes to its section, not back
   // to the menu icon
   const jumpedRef = useRef(false);
@@ -101,6 +112,7 @@ export default function Nav() {
      jump is prevented, so without this the next Tab would start from the
      nav again instead of inside the section just reached. */
   const goTo = (e, href) => {
+    if (!href.startsWith("#")) return; // a page, not a section: let it load
     const target = href === "#top" ? 0 : document.querySelector(href);
     if (target === null) return;
     e.preventDefault();
@@ -131,6 +143,7 @@ export default function Nav() {
       <header
         className={`gn${shown ? " is-shown" : ""}`}
         data-state={state}
+        data-tone={tone}
         ref={ref}
       >
         {/* the glass and the card's contents: one layer, clipped to the shape */}
@@ -138,11 +151,12 @@ export default function Nav() {
           <div className="gn-card">
             <p className="gn-label">Menu</p>
             <nav className="gn-menu-links" aria-label="Menu">
-              {NAV_LINKS.map((l, i) => (
+              {links.map((l, i) => (
                 <a
                   key={l.href}
                   href={l.href}
                   onClick={(e) => goTo(e, l.href)}
+                  aria-current={l.href === here ? "page" : undefined}
                   tabIndex={tab(open)}
                   style={{ "--i": i }}
                 >
@@ -178,7 +192,7 @@ export default function Nav() {
             </div>
 
             {/* the CTA leaves the bar when it becomes the pill; it lives here */}
-            <Button href={MAILTO} variant="dark" className="gn-menu-cta" tabIndex={tab(open)}>
+            <Button href={CTA_HREF} variant="dark" className="gn-menu-cta" tabIndex={tab(open)}>
               Start a project
             </Button>
           </div>
@@ -187,20 +201,21 @@ export default function Nav() {
         <div className="gn-bar">
           <a
             className="gn-brand"
-            href="#top"
-            onClick={(e) => goTo(e, "#top")}
-            aria-label="studio morpheus. Back to top"
+            href={isHome ? "#top" : "/"}
+            onClick={(e) => goTo(e, isHome ? "#top" : "/")}
+            aria-label={isHome ? "studio morpheus. Back to top" : "studio morpheus. Home"}
           >
             <BrandMark className="gn-mark" />
             <span>morpheus</span>
           </a>
 
           <nav className="gn-links" aria-label="Site" aria-hidden={state !== "top"}>
-            {NAV_LINKS.map((l) => (
+            {links.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 onClick={(e) => goTo(e, l.href)}
+                aria-current={l.href === here ? "page" : undefined}
                 tabIndex={tab(state === "top")}
               >
                 {l.label.toLowerCase()}
@@ -209,7 +224,7 @@ export default function Nav() {
           </nav>
 
           <Button
-            href={MAILTO}
+            href={CTA_HREF}
             className="gn-cta"
             aria-hidden={state !== "top"}
             tabIndex={tab(state === "top")}
