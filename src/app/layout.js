@@ -3,6 +3,7 @@ import SmoothScroll from "@/components/layout/SmoothScroll/SmoothScroll";
 import GridLines from "@/components/layout/GridLines/GridLines";
 import JsonLd from "@/components/seo/JsonLd";
 import TabTitle from "@/components/layout/TabTitle/TabTitle";
+import TitleReveal from "@/components/layout/TitleReveal/TitleReveal";
 import {
   SITE_URL,
   DEFAULT_TITLE,
@@ -47,6 +48,8 @@ export default function RootLayout({ children }) {
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         {/* "still there?" in the tab while the visitor is elsewhere */}
         <TabTitle />
+        {/* section titles rise in once as they arrive */}
+        <TitleReveal />
         <SmoothScroll>
           <div className="site">
             {/* one continuous light bloom behind every section */}

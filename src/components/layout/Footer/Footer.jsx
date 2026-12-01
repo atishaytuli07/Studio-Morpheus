@@ -253,7 +253,7 @@ export default function Footer({ label = "[ ०७ · न्योता ]" }) {
 
         <div className="f2-base">
           <p>© {new Date().getFullYear()} studio morpheus.</p>
-          <p>the greek god of dreams</p>
+          <p>branding &amp; creative agency, ahmedabad, india</p>
         </div>
       </div>
     </footer>

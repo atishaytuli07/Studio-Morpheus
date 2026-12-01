@@ -20,6 +20,10 @@ src/
   app/
     layout.js          root layout: fonts, smooth scroll, background layers, loader boot script
     page.js            the home page, section by section
+    work/              /work (the library) and /work/[slug] (one page per project)
+    studio/  contact/  the studio and contact pages
+    not-found.js       the 404
+    robots.js  sitemap.js  opengraph-image.png  icon.png  search and sharing
     globals.css        fonts, base styles, design tokens, shared classes
   components/
     layout/            pieces around the content
@@ -30,14 +34,20 @@ src/
       GridLines/       the column lines behind every section
       SmoothScroll/    Lenis, kept in step with GSAP ScrollTrigger
     sections/          the home page, top to bottom
-      Hero/  WhatWeDo/  Showreel/  SelectedWork/  Services/  ClientLove/  Close/
+      Hero/  WhatWeDo/  Showreel/  SelectedWork/  Services/  ClientLove/  Faq/
+      Close/           paused (commented out in app/page.js and app/studio/page.js)
+      Work/  Project/  Studio/  Contact/  PageHero/  NotFound/   the other pages
     ui/                small shared pieces
       Button.jsx       the one button (light / dark), with the arrow swap
       SectionHeading.jsx  the numbered label + section title
       Icons.jsx        ArrowIcon, ArrowSwap, BrandMark
       ClientMarquee/   the running "trusted by" names
   content/             all copy and data, one place to edit (and later, Sanity)
-    site.js            email, phone, socials, nav links
+    site.js            email, phone, socials, nav links, the Ask AI prompt
+    work.js            every project (home, library and project pages read it);
+                       `placeholder: true` keeps a project out of search
+    seo.js             site URL, titles, descriptions, structured data
+    services.js  testimonials.js  faq.js  pages.js  copy.js
     copy.js            section text, the showreel file
     projects.js        selected work
     services.js        the nine services

@@ -504,6 +504,36 @@ section {
   color: var(--paper);
 }
 
+/* every button gives a little under the finger */
+.button {
+  transition: scale 160ms ease-out;
+}
+
+.button:active {
+  scale: 0.97;
+}
+
+/* Section titles rise in once (TitleReveal.jsx). Only titles still below
+   the screen are hidden, and only once the script is running. */
+.tr-on .tr-wait {
+  opacity: 0;
+  translate: 0 0.32em;
+  transition:
+    opacity 900ms cubic-bezier(0.23, 1, 0.32, 1),
+    translate 1000ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tr-on .tr-wait.tr-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
 /* the arrow square: two arrows, one leaving up-right as its twin arrives
    from below-left when the button is hovered */
 .arrow-swap {

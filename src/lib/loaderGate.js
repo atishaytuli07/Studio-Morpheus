@@ -88,7 +88,7 @@ var keys={" ":1,Spacebar:1,PageDown:1,PageUp:1,ArrowDown:1,ArrowUp:1,Home:1,End:
 var stop=function(e){if(e.type==="keydown"&&!keys[e.key])return;e.preventDefault();e.stopImmediatePropagation()};
 var o={capture:true,passive:false};
 ["wheel","touchmove","keydown"].forEach(function(t){window.addEventListener(t,stop,o)});
-window.__l2Unlock=function(){["wheel","touchmove","keydown"].forEach(function(t){window.removeEventListener(t,stop,o)});lock.remove();window.__l2Unlock=function(){}};
+window.__l2Unlock=function(){["wheel","touchmove","keydown"].forEach(function(t){window.removeEventListener(t,stop,o)});lock.remove();if("scrollRestoration" in history)history.scrollRestoration="auto";window.__l2Unlock=function(){}};
 var ft=0,arm=function(){clearTimeout(ft);if(document.visibilityState==="visible")ft=setTimeout(function(){document.removeEventListener("visibilitychange",arm);window.__l2Unlock()},10000)};
 document.addEventListener("visibilitychange",arm);arm();
 }catch(e){}})();`;

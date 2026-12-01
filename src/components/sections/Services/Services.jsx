@@ -23,7 +23,7 @@ const SCATTER = [
 const SCALE_FROM = 0.84; // the cards grow to full size across the pass
 /* scroll per pixel the row travels: above 1 the row moves a little slower
    than the page, so each card is there long enough to see */
-const PACE = 2; // Mandelo's is 2.3
+const PACE = 1.4; // Mandelo's is 2.3; ours shorter, so the hold never drags
 
 /* Services: a held bone stage with the title in the middle, and the nine
    disciplines passing over it as one row of cards while the page scrolls
@@ -118,19 +118,35 @@ export default function Services() {
     );
     near.observe(section);
 
+    /* resizes are batched to one frame, and a change of height alone (a
+       phone's toolbar sliding in and out mid-scroll) is ignored: it would
+       re-set the section's length under the finger */
+    let cancelled = false;
+    let lastW = window.innerWidth;
+    let rq = 0;
+    const onResize = () => {
+      if (window.innerWidth === lastW && window.matchMedia("(pointer: coarse)").matches) return;
+      lastW = window.innerWidth;
+      cancelAnimationFrame(rq);
+      rq = requestAnimationFrame(measure);
+    };
+    const remeasure = () => !cancelled && measure();
+
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", onResize);
     // images and fonts can change the row's width after the first measure
-    window.addEventListener("load", measure);
-    document.fonts?.ready.then(measure);
+    window.addEventListener("load", remeasure);
+    document.fonts?.ready.then(remeasure);
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(rq);
       near.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("load", measure);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("load", remeasure);
       section.style.height = "";
     };
   }, []);
@@ -159,7 +175,7 @@ export default function Services() {
                 href={`/contact?service=${encodeURIComponent(s.name)}`}
                 aria-label={`${s.name}: start a project`}
               >
-                <img src={`/services/photo/service-${i + 1}.jpg`} alt="" loading="lazy" />
+                <img src={`/services/photo/service-${i + 1}.jpg`} alt={`${s.name} by studio morpheus.`} loading="lazy" />
                 <span className="s4-shade" aria-hidden="true" />
                 <span className="s4-tags" aria-hidden="true">
                   <span>{String(i + 1).padStart(2, "0")}</span>

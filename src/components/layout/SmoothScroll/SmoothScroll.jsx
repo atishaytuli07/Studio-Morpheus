@@ -1,40 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ReactLenis } from "lenis/react";
 
 import ScrollSync from "./ScrollSync";
 
 const MOBILE_BREAKPOINT = 1000;
 
-const EASING = (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
+/* How the scroll feels. `lerp` is the share of the remaining distance the
+   page covers each frame: at 0.1 every wheel notch kept gliding for about
+   half a second, which read as weight, not smoothness. 0.14 settles in
+   about a third of a second: still smooth, but it answers the hand.
+   (Lenis ignores `duration` and `easing` when `lerp` is set, so they went.)
 
+   Touch is left to the phone: its own momentum is the smoothest scroll a
+   finger can have, and replacing it (syncTouch) made it feel sticky. */
 const SHARED = {
-  easing: EASING,
   orientation: "vertical",
   smoothWheel: true,
-  syncTouch: true,
+  syncTouch: false,
   infinite: false,
   wheelMultiplier: 1,
+  touchMultiplier: 1,
 };
 
-const MOBILE = { ...SHARED, duration: 0.8, touchMultiplier: 1.5, lerp: 0.09 };
-const DESKTOP = { ...SHARED, duration: 1.2, touchMultiplier: 2, lerp: 0.1 };
+const OPTIONS = { ...SHARED, lerp: 0.14 };
 
-/* Lenis smooth scrolling for the whole site, with a lighter feel on
-   phones and tablets, and ScrollTrigger kept in step with it. */
+/* Lenis smooth scrolling for the whole site (mouse and trackpad; touch
+   keeps the phone's own scroll), with ScrollTrigger kept in step. */
 export default function SmoothScroll({ children }) {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth <= MOBILE_BREAKPOINT);
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
   return (
-    <ReactLenis root options={isMobile ? MOBILE : DESKTOP}>
+    <ReactLenis root options={OPTIONS}>
       <ScrollSync />
       {children}
     </ReactLenis>

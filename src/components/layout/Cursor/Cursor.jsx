@@ -58,7 +58,6 @@ const LABELS = [
   [".wk-card", "View work"],
   [".pj-next-link", "Next project"],
   [".t3-play", "Play video"],
-  [".t3-track", "Drag"],
   [".r2-frame", "Play reel"],
   [".s4-link", "Start a project"],
 ];

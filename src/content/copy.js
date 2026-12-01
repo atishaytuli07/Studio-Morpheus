@@ -22,7 +22,7 @@ export const BADGE = "BRANDING, DESIGN, ILLUSTRATION, MARKETING, ";
 
 /* NEW COPY */
 export const WHAT_WE_DO = [
-  "studio morpheus. is a full-service creative studio in Ahmedabad, India. Strategy, design and film live under one roof, so an idea travels from the first conversation to the final frame without changing hands.",
+  "studio morpheus. is a full-service branding and creative studio in Ahmedabad, India. Strategy, design and film live under one roof, so an idea travels from the first conversation to the final frame without changing hands.",
   "One team holds the idea the whole way, so the brand you launch is the brand people keep meeting, in every place they find it.",
 ];
 

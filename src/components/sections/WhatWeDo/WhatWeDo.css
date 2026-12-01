@@ -339,7 +339,7 @@
      44 letters at label size overlapped into a smudge. A smaller face on a
      slightly larger ring keeps them apart. */
   .m2-badge {
-    width: 5.25rem;
+    display: none;
   }
 
   .m2-badge-ring span {

@@ -3,6 +3,8 @@
    row and the cards; everything here is the resting look. */
 
 .s4 {
+  /* one card's width, shared by the cards and the row's start */
+  --card-w: clamp(16rem, min(30vw, 64svh), 36rem);
   position: relative;
   z-index: 1;
   /* a screen and a half until the script measures the real hold */
@@ -34,7 +36,8 @@
   align-items: flex-end;
   gap: 2rem;
   /* clears the nav, on the gutter like the other headings */
-  padding: clamp(5.5rem, 12svh, 7.5rem) var(--gutter) 0;
+  /* just clears the nav: half the old air above the heading */
+  padding: clamp(4rem, 7svh, 4.5rem) var(--gutter) 0;
   pointer-events: none;
 }
 
@@ -68,7 +71,10 @@
   width: max-content;
   margin: 0;
   /* below the heading, above the ring */
-  padding: clamp(9rem, 26svh, 15rem) 20vw clamp(4.5rem, 10svh, 6rem) 110vw;
+  /* the first card starts with about 30% of it on screen (its start
+     scatter pushes it a further 30% of its width to the right), so the
+     section never opens empty */
+  padding: clamp(9rem, 26svh, 15rem) 20vw clamp(4.5rem, 10svh, 6rem) calc(100vw - 0.68 * var(--card-w));
   list-style: none;
   transform: translate3d(0, 0, 0);
 }
@@ -76,7 +82,7 @@
 .s4-card {
   flex: 0 0 auto;
   /* Mandelo's 30vw, near square, capped so it fits a short screen */
-  width: clamp(16rem, min(30vw, 64svh), 36rem);
+  width: var(--card-w);
   /* the first card's scatter, until the script takes over */
   transform: translate3d(30%, 12%, 0) rotate(7deg) scale(0.84);
 }
@@ -274,8 +280,8 @@
 /* ============ phones ============ */
 
 @media (max-width: 700px) {
-  .s4-card {
-    width: 74vw;
+  .s4 {
+    --card-w: 74vw;
   }
 
   .s4-intro {

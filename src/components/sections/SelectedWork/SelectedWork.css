@@ -4,7 +4,8 @@
 
 .w2 {
   position: relative;
-  padding: var(--section-y) var(--gutter);
+  /* half the usual air below: services follows straight on */
+  padding: var(--section-y) var(--gutter) 0;
   overflow: hidden;
 }
 

@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  // no "X-Powered-By: Next.js" header in responses
+  poweredByHeader: false,
 };
 
 export default nextConfig;
