@@ -45,6 +45,8 @@ export default function Contact() {
     ]
       .filter((l) => l !== null)
       .join("\n");
+    // a mailto: link opens the mail app; it is not a page navigation
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = `${MAILTO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
@@ -122,6 +124,7 @@ export default function Contact() {
               className="ct-input"
               type="text"
               autoComplete="name"
+              placeholder="So we know who to write back to"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />

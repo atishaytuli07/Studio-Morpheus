@@ -44,6 +44,8 @@
 /* the screen sets its own spacing, not the sections' default */
 .nf-body {
   padding: 0;
+  /* the block sits in the middle of the screen, not on its floor */
+  margin: auto 0;
 }
 
 /* --- the bar --- */
@@ -93,7 +95,7 @@
   flex-direction: column;
   font-family: var(--display);
   font-weight: 500;
-  font-size: min(10vw, 19svh);
+  font-size: min(7.5vw, 14svh);
   line-height: 0.92;
   letter-spacing: -0.045em;
   color: var(--fg);
@@ -197,7 +199,7 @@
   grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
-  margin-top: clamp(2rem, 6svh, 3.5rem);
+  margin-top: clamp(2rem, 5svh, 3rem);
   padding-top: 1.25rem;
   border-top: 1px solid var(--rule);
 }
@@ -226,7 +228,7 @@
 /* phones: the line a size up to fill the width, the way back stacked */
 @media (max-width: 600px) {
   .nf-line {
-    font-size: 15vw;
+    font-size: 12vw;
     line-height: 0.95;
   }
 

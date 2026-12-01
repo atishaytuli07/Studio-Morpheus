@@ -22,7 +22,6 @@ export const ALT_NAMES = [
 ];
 
 /* the studio is in Ahmedabad (Gujarat), founded 2024, a team of 2 to 10 */
-export const CITY = "Ahmedabad";
 export const DEFAULT_TITLE = "studio morpheus. | Branding & Creative Agency in Ahmedabad";
 /* descriptions stay under ~155 characters, where Google cuts them */
 export const DEFAULT_DESCRIPTION =

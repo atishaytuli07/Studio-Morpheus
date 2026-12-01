@@ -29,7 +29,9 @@ export default function Project({ work, next }) {
   // Escape closes the sheet, as the close square does
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === "Escape" && !e.defaultPrevented) router.push("/work");
+      if (e.key !== "Escape" || e.defaultPrevented || document.fullscreenElement) return;
+      if (e.target.closest?.("input, textarea, select, video, [contenteditable]")) return;
+      router.push("/work");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -91,13 +93,13 @@ export default function Project({ work, next }) {
         {work.gallery.map((block, i) =>
           block.full ? (
             <figure className="pj-media pj-full" key={i} style={media(block.full).frame} data-reveal>
-              <img style={media(block.full).img} src={block.full} alt={`${work.client} work by studio morpheus.`} loading="lazy" />
+              <img style={media(block.full).img} src={block.full} alt={`${work.client}: ${work.services.join(", ").toLowerCase()} by studio morpheus.`} loading="lazy" />
             </figure>
           ) : (
             <div className="pj-pair" key={i}>
               {block.pair.map((src) => (
                 <figure className="pj-media" key={src} style={media(src).frame} data-reveal>
-                  <img style={media(src).img} src={src} alt={`${work.client} work by studio morpheus.`} loading="lazy" />
+                  <img style={media(src).img} src={src} alt={`${work.client}: ${work.services.join(", ").toLowerCase()} by studio morpheus.`} loading="lazy" />
                 </figure>
               ))}
             </div>

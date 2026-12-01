@@ -189,13 +189,13 @@
   font-weight: 500;
   line-height: 1.5;
   color: var(--fg);
-  resize: vertical;
+  resize: none;
   transition: border-color 200ms ease;
 }
 
 .ct-input::placeholder {
-  color: var(--faint);
-  opacity: 1;
+  color: var(--fg);
+  opacity: 0.38;
 }
 
 .ct-input:focus {

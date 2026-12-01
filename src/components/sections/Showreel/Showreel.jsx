@@ -144,7 +144,7 @@ export default function Showreel() {
           <p className="label">{REEL_SRC ? REEL.duration : "footage pending"}</p>
         </div>
 
-        <div className="r2-frame" ref={frameRef}>
+        <div className="r2-frame" ref={frameRef} onClick={toggleMute}>
           {REEL_SRC ? (
             <video
               ref={videoRef}

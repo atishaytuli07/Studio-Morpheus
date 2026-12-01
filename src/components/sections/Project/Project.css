@@ -53,8 +53,8 @@
 .pj-close {
   display: grid;
   place-items: center;
-  width: var(--btn-h);
-  height: var(--btn-h);
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: var(--radius-ui);
   background: var(--accent);
   color: #fff;

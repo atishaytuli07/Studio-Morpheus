@@ -28,15 +28,12 @@ const Marks = ({ className }) => (
 function VideoCard({ item }) {
   const ref = useRef(null);
   const [on, setOn] = useState(false);
-  const play = () => {
-    setOn(true);
-    requestAnimationFrame(() => ref.current?.play().catch(() => {}));
-  };
+  const play = () => setOn(true);
   return (
     <figure className="t3-card t3-video">
       <div className="t3-frame">
         {on ? (
-          <video ref={ref} src={item.src} poster={item.poster} controls playsInline />
+          <video ref={ref} src={item.src} poster={item.poster} controls playsInline autoPlay />
         ) : (
           <button type="button" className="t3-play" onClick={play} aria-label={`Play ${item.name}'s video`}>
             <img src={item.poster} alt="" loading="lazy" />
@@ -62,8 +59,11 @@ export default function ClientLove() {
   useEffect(() => {
     const t = trackRef.current;
     if (!t) return;
-    const read = () =>
-      setEdge({ start: t.scrollLeft < 8, end: t.scrollLeft + t.clientWidth > t.scrollWidth - 8 });
+    const read = () => {
+      const start = t.scrollLeft < 8;
+      const end = t.scrollLeft + t.clientWidth > t.scrollWidth - 8;
+      setEdge((p) => (p.start === start && p.end === end ? p : { start, end }));
+    };
     read();
     t.addEventListener("scroll", read, { passive: true });
     window.addEventListener("resize", read);

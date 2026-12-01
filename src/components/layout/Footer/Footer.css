@@ -244,14 +244,7 @@
   }
 }
 
-/* --- the middle of the row: the link columns, and under them the AI
-   marks, small, on the columns' own left edge --- */
-
-.f2-mid {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1.75rem, 3vw, 2.5rem);
-}
+/* --- ask ai about us: under the invitation, small marks --- */
 
 .f2-ai {
   display: flex;

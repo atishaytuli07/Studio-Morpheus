@@ -50,5 +50,5 @@ export const NEXT_STEPS = [
 export const WORK_HERO = {
   label: "[ our work ]",
   title: "Our work",
-  lead: "Brands, films, feeds and stories, each one a dream we helped make real.",
+  lead: "Brands, films, feeds and stories from our studio in Ahmedabad, each one a dream we helped make real.",
 };

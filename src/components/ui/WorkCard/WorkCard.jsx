@@ -40,10 +40,17 @@ export default function WorkCard({ work, eager = false, headingLevel = 2 }) {
     if (v && v.readyState > 0) v.play().catch(() => {});
   };
 
+  // leaving stops the clip and its download: the next hover asks again
   const leave = () => {
     hovering.current = false;
     setPlaying(false);
-    videoRef.current?.pause();
+    setArmed(false);
+    const v = videoRef.current;
+    if (v) {
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+    }
   };
 
   /* first hover: the src arrives with this render, and with preload="none"
@@ -71,7 +78,7 @@ export default function WorkCard({ work, eager = false, headingLevel = 2 }) {
         <img
           style={m.img}
           src={work.cover}
-          alt={`${work.title}: ${work.client} by studio morpheus.`}
+          alt={`${work.client}: ${work.services.join(", ").toLowerCase()} by studio morpheus.`}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : undefined}
         />
