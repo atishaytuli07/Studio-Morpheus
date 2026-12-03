@@ -22,7 +22,7 @@ export default function WorkPage() {
       <JsonLd data={[workListSchema(PUBLIC_WORK), breadcrumbSchema([["Home", "/"], ["Work", "/work"]])]} />
       <Nav tone="paper" />
       <WorkLibrary />
-      <Footer label="[ न्योता ]" />
+      <Footer label="न्योता" />
       <Cursor />
     </main>
   );

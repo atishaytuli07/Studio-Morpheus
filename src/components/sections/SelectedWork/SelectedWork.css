@@ -23,13 +23,6 @@
   margin: 0 0 1rem;
 }
 
-.w2-count {
-  margin: 0 0 0.6rem;
-  font-family: var(--font-mono);
-  font-size: var(--label-size);
-  letter-spacing: var(--label-tracking);
-  color: var(--muted);
-}
 
 /* --- the grid --- */
 
@@ -83,7 +76,4 @@
     gap: 0;
   }
 
-  .w2-count {
-    display: none;
-  }
 }

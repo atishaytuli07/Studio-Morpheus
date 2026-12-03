@@ -111,7 +111,7 @@ export default function Project({ work, next }) {
       <section className="pj-story theme-paper" aria-labelledby="pj-story-label">
         <div className="pj-story-col">
           <h2 className="label pj-story-label" id="pj-story-label">
-            [ the story ]
+            the story
           </h2>
           {work.story.map((part) => (
             <div className="pj-part" key={part.heading} data-reveal>
@@ -128,7 +128,7 @@ export default function Project({ work, next }) {
       <section className="pj-next theme-paper" aria-labelledby="pj-next-label">
         <div className="pj-next-head">
           <h2 className="label" id="pj-next-label">
-            [ next project ]
+            next project
           </h2>
           <Button href="/work" variant="dark" className="pj-all">
             All work

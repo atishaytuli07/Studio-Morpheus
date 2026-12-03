@@ -69,7 +69,7 @@ const COLUMNS = [
 
 /* `label` is the section's mono label: home numbers its sections, other
    pages do not. */
-export default function Footer({ label = "[ ०७ · न्योता ]" }) {
+export default function Footer({ label = "न्योता" }) {
   const ref = useRef(null);
   const counterRef = useRef(null);
 

@@ -52,8 +52,6 @@ export default function RootLayout({ children }) {
         <TitleReveal />
         <SmoothScroll>
           <div className="site">
-            {/* one continuous light bloom behind every section */}
-            <div className="site-bloom" aria-hidden="true" />
             {/* the column lines: the quiet structure under everything */}
             <GridLines />
             {children}

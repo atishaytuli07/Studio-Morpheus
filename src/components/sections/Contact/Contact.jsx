@@ -55,7 +55,7 @@ export default function Contact() {
       <div className="ct-grid">
         {/* ---------- reach us ---------- */}
         <div className="ct-reach">
-          <p className="label">[ 01 · write to us ]</p>
+          <p className="label">write to us</p>
           <a className="ct-email" href={MAILTO} data-reveal>
             {/* on a phone it may break after the @, never inside a word */}
             {EMAIL.split("@")[0]}@<wbr />
@@ -88,7 +88,7 @@ export default function Contact() {
 
         {/* ---------- the brief ---------- */}
         <form className="ct-brief" onSubmit={send} data-reveal>
-          <p className="label">[ 02 · start a brief ]</p>
+          <p className="label">start a brief</p>
 
           <fieldset className="ct-field">
             <legend className="ct-q">What do you need?</legend>
@@ -142,7 +142,7 @@ export default function Contact() {
 
       {/* ---------- what happens next ---------- */}
       <div className="ct-next">
-        <p className="label">[ 03 · what happens next ]</p>
+        <p className="label">what happens next</p>
         <ol>
           {NEXT_STEPS.map((s, i) => (
             <li key={s.title} data-reveal>

@@ -49,7 +49,7 @@ export default async function ProjectPage({ params }) {
         ]}
       />
       <Project work={work} next={nextWork(slug)} />
-      <Footer label="[ न्योता ]" />
+      <Footer label="न्योता" />
       <Cursor />
     </main>
   );

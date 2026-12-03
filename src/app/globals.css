@@ -320,30 +320,6 @@ section {
   color: var(--fg);
 }
 
-/* the single continuous bloom: two enormous soft light masses drifting
-   behind everything, so the dark never reads as flat and the light feels
-   like one room the page moves through */
-.site-bloom {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse 85% 55% at 76% 8%,
-      color-mix(in srgb, var(--accent2) 22%, transparent) 0%,
-      transparent 68%
-    ),
-    radial-gradient(
-      ellipse 95% 65% at 12% 92%,
-      color-mix(in srgb, var(--navy) 55%, transparent) 0%,
-      transparent 70%
-    );
-  /* still: it drifted forever on a viewport-sized layer, which marked the
-     whole screen as changed every frame — behind sections that are solid
-     bone, where it cannot be seen. The hero's aurora is the moving light. */
-}
-
 /* Route-wide grain. It sits above the sections (their opaque grounds would
    cover it otherwise), which means it also paints over type — so it has to
    be gentle. `overlay` at 0.16 was speckling the letterforms of 18px body
@@ -451,10 +427,10 @@ section {
 /* The section label: small mono caps in the muted ink. Spacing belongs
    to wherever it sits. */
 .label {
-  font-family: var(--font-mono);
-  font-size: var(--label-size);
-  text-transform: uppercase;
-  letter-spacing: var(--label-tracking);
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  letter-spacing: -0.005em;
   color: var(--muted);
 }
 

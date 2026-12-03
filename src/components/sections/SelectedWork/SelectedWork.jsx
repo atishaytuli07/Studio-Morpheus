@@ -53,11 +53,8 @@ export default function SelectedWork() {
     <section className="w2 theme-paper" id="work" ref={ref}>
       <header className="w2-head">
         <div>
-          <SectionHeading label="[ ०३ · चुनिंदा काम ]" title="Selected work" className="w2-label" />
+          <SectionHeading label="चुनिंदा काम" title="Selected work" className="w2-label" />
         </div>
-        <p className="w2-count" aria-hidden="true">
-          ({String(FEATURED_WORK.length).padStart(2, "0")})
-        </p>
       </header>
 
       {/* the Work page's own cards, two to a row */}
