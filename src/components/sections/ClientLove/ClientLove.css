@@ -146,10 +146,9 @@
 }
 
 .t3-role {
-  font-family: var(--font-mono);
-  font-size: var(--label-size);
-  text-transform: uppercase;
-  letter-spacing: var(--label-tracking);
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  letter-spacing: -0.005em;
   color: var(--muted);
 }
 

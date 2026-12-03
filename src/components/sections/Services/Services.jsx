@@ -158,7 +158,7 @@ export default function Services() {
         <div className="s4-head">
           <div>
             <p className="label" lang="hi">
-              [ ०४ · सेवाएँ ]
+              सेवाएँ
             </p>
             <h2 className="section-title" id="s4-title">
               Services
@@ -177,10 +177,6 @@ export default function Services() {
               >
                 <img src={`/services/photo/service-${i + 1}.jpg`} alt={`${s.name} by studio morpheus.`} loading="lazy" />
                 <span className="s4-shade" aria-hidden="true" />
-                <span className="s4-tags" aria-hidden="true">
-                  <span>{String(i + 1).padStart(2, "0")}</span>
-                  <span>{s.name}</span>
-                </span>
                 <span className="s4-foot">
                   <span className="s4-text">
                     <span className="s4-name">{s.name}</span>

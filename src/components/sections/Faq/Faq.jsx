@@ -9,7 +9,7 @@ export default function Faq() {
   return (
     <section className="fq theme-paper" aria-labelledby="fq-title">
       <div className="fq-head">
-        <p className="label" lang="hi">[ ०६ · सवाल-जवाब ]</p>
+        <p className="label" lang="hi">सवाल-जवाब</p>
         <h2 className="fq-title" id="fq-title">
           Questions? <span>We have answers.</span>
         </h2>

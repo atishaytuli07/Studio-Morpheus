@@ -252,10 +252,9 @@
 }
 
 .h2-meta p {
-  font-family: var(--font-mono);
-  font-size: var(--label-size);
-  text-transform: uppercase;
-  letter-spacing: var(--label-tracking);
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  letter-spacing: -0.005em;
   color: var(--faint);
   opacity: 0;
   transform: translateY(10px);

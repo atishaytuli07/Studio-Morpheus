@@ -88,7 +88,7 @@ export default function ClientLove() {
       <header className="t3-head">
         <div>
           <SectionHeading
-            label="[ ०५ · क्लाइंट्स का प्यार ]"
+            label="क्लाइंट्स का प्यार"
             title={<span id="t3-title">Client love</span>}
           />
         </div>

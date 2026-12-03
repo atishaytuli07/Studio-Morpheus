@@ -42,7 +42,7 @@ export default function Studio() {
         </figure>
 
         <div className="st-story">
-          <p className="label">[ 01 · the founder ]</p>
+          <p className="label">the founder</p>
           <h2 className="st-title" id="st-founder-title" data-reveal>
             {FOUNDER.title.slice(0, -1)}
             <span className="st-dot">.</span>
@@ -63,7 +63,7 @@ export default function Studio() {
       <section className="st-how" aria-labelledby="st-how-title">
         <div className="st-head">
           <SectionHeading
-            label="[ 02 · how we work ]"
+            label="how we work"
             title={
               <span id="st-how-title">
                 One team, from the first{" "}
@@ -89,7 +89,7 @@ export default function Studio() {
         <div className="st-head st-head--split">
           <div>
             <SectionHeading
-              label="[ 03 · what we do ]"
+              label="what we do"
               title={
                 <span id="st-do-title">
                   Nine disciplines,{" "}

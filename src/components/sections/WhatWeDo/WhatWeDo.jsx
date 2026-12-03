@@ -118,7 +118,7 @@ export default function WhatWeDo() {
       {/* the head: label and disc on one line, the statement under them */}
       <div className="m2-head">
         <p className="label m2-label" lang="hi">
-          [ ०१ · हम क्या करते हैं ]
+          हम क्या करते हैं
         </p>
 
         <div className="m2-badge" aria-hidden="true">

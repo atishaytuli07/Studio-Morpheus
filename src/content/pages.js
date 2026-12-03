@@ -6,7 +6,7 @@
 
 /* NEW COPY */
 export const STUDIO_HERO = {
-  label: "[ the studio ]",
+  label: "the studio",
   lines: ["We make", "dreams real."],
   lead: "studio morpheus. is a full-service branding and creative studio in Ahmedabad, India, named after the Greek god of dreams. Strategy, design and film under one roof, for brands that dream in bold.",
   meta: [
@@ -32,7 +32,7 @@ export const FOUNDER = {
 
 /* the title is the old site's own invitation; the lead is NEW COPY */
 export const CONTACT_HERO = {
-  label: "[ contact ]",
+  label: "contact",
   lines: ["Let's make", "something cool."],
   lead: "Tell us about the dream. A brand, a film, a feed, a website, or something that doesn't fit the box: we'd love to hear it.",
 };
@@ -48,7 +48,7 @@ export const NEXT_STEPS = [
 
 /* NEW COPY */
 export const WORK_HERO = {
-  label: "[ our work ]",
+  label: "our work",
   title: "Our work",
   lead: "Brands, films, feeds and stories from our studio in Ahmedabad, each one a dream we helped make real.",
 };

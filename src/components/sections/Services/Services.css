@@ -121,25 +121,7 @@
 }
 
 /* the tags: small bone chips, top left */
-.s4-tags {
-  position: absolute;
-  top: 1.25rem;
-  left: 1.25rem;
-  display: flex;
-  gap: 0.4rem;
-}
 
-.s4-tags span {
-  padding: 0.45rem 0.6rem;
-  border-radius: 4px;
-  background: var(--paper);
-  color: var(--paper-fg);
-  font-family: var(--font-mono);
-  font-size: var(--label-size);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: 1;
-}
 
 .s4-foot {
   position: absolute;

@@ -140,7 +140,7 @@ export default function Showreel() {
     <section className="r2 theme-paper" ref={sectionRef}>
       <div className="r2-stage">
         <div className="r2-head">
-          <p className="label" lang="hi">[ ०२ · शोरील ]</p>
+          <p className="label" lang="hi">शोरील</p>
           <p className="label">{REEL_SRC ? REEL.duration : "footage pending"}</p>
         </div>
 

@@ -40,11 +40,11 @@ export default function NotFound() {
           <BrandMark className="nf-mark" />
           morpheus
         </a>
-        <p className="label nf-code">[ error 404 ]</p>
+        <p className="label nf-code">error 404</p>
       </header>
 
       <section className="nf-body" aria-labelledby="nf-title">
-        <p className="label nf-label">[ page not found ]</p>
+        <p className="label nf-label">page not found</p>
         <h1 className="nf-line" id="nf-title" aria-label={LINES.map((l) => l.join(" ")).join(" ")}>
           {LINES.map((line, l) => (
             <span className="nf-row" key={l}>

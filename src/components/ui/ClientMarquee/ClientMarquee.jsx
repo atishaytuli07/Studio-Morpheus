@@ -22,7 +22,7 @@ export default function ClientMarquee() {
   const [paused, setPaused] = useState(false);
   return (
     <div className="cl2">
-      <p className="label cl2-label">[ trusted by ]</p>
+      <p className="label cl2-label">trusted by</p>
       <div
         className={`cl2-marquee${paused ? " is-paused" : ""}`}
         role="group"
