@@ -11,12 +11,17 @@
   /* the services split's gap, so the second column starts on exactly the
      line the "See all" links do */
   --m2-gap: var(--split-gap);
+  /* the steps' last hairline to the link under them */
+  --m2-cta-gap: 1.75rem;
   display: flex;
   flex-direction: column;
   /* head → body: a step more than the heading gap, because the head here
      is a full sentence, not one word */
   gap: clamp(3.5rem, 6vw, 6rem);
-  padding: var(--section-y) var(--gutter);
+  /* at least room for the link hung under the steps (its gap and its
+     2.75rem tap height); on wide screens the section's air is already more */
+  padding: var(--section-y) var(--gutter)
+    max(var(--section-y), calc(var(--m2-cta-gap) + 3rem));
   overflow: hidden;
 }
 
@@ -241,7 +246,7 @@
 
 .m2-cta {
   position: absolute;
-  top: calc(100% + 0.75rem);
+  top: calc(100% + var(--m2-cta-gap));
   left: 0;
 }
 
@@ -312,9 +317,13 @@
 
   /* in one column the clients follow the steps, so the link takes its
      own line in the flow instead of hanging over them */
+  .m2 {
+    padding-bottom: var(--section-y);
+  }
+
   .m2-cta {
     position: static;
-    margin-top: 0.25rem;
+    margin-top: calc(var(--m2-cta-gap) - 1.25rem);
   }
 
   /* the names stack under their label in a column this narrow */
