@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import Button from "@/components/ui/Button";
+import TextLink from "@/components/ui/TextLink";
 import SectionHeading from "@/components/ui/SectionHeading";
 import WorkCard from "@/components/ui/WorkCard/WorkCard";
 import { WORK, FEATURED } from "@/content/work";
@@ -53,7 +53,7 @@ export default function SelectedWork() {
     <section className="w2 theme-paper" id="work" ref={ref}>
       <header className="w2-head">
         <div>
-          <SectionHeading label="चुनिंदा काम" title="Selected work" className="w2-label" />
+          <SectionHeading title="Selected work" />
         </div>
       </header>
 
@@ -66,9 +66,9 @@ export default function SelectedWork() {
         ))}
       </ul>
 
-      <Button href={WORK_HREF} variant="dark" className="w2-all">
-        View all work
-      </Button>
+      <TextLink href={WORK_HREF} count={WORK.length} className="w2-all">
+        See all projects
+      </TextLink>
     </section>
   );
 }

@@ -59,6 +59,7 @@ const LABELS = [
   [".pj-next-link", "Next project"],
   [".t3-play", "Play video"],
   [".r2-frame", "Play reel"],
+  [".t3-track", "Drag"],
   [".s4-link", "Start a project"],
 ];
 

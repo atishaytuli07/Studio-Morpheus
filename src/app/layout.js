@@ -4,6 +4,7 @@ import GridLines from "@/components/layout/GridLines/GridLines";
 import JsonLd from "@/components/seo/JsonLd";
 import TabTitle from "@/components/layout/TabTitle/TabTitle";
 import TitleReveal from "@/components/layout/TitleReveal/TitleReveal";
+import ContactModal from "@/components/layout/ContactModal/ContactModal";
 import {
   SITE_URL,
   DEFAULT_TITLE,
@@ -55,6 +56,8 @@ export default function RootLayout({ children }) {
             {/* the column lines: the quiet structure under everything */}
             <GridLines />
             {children}
+            {/* "start a project", opened over whatever page it was clicked on */}
+            <ContactModal />
             {/* one grain layer over the whole site */}
             <div className="site-grain" aria-hidden="true" />
           </div>

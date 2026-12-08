@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import PageReady from "@/components/layout/PageReady/PageReady";
 import Cursor from "@/components/layout/Cursor/Cursor";
 import Footer from "@/components/layout/Footer/Footer";
+import Nav from "@/components/layout/Nav/Nav";
 import Project from "@/components/sections/Project/Project";
 import { WORK, findWork, nextWork } from "@/content/work";
 
@@ -31,8 +32,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-/* A project page. No site nav here: the page has its own bar (the name,
-   and a close square back to the library), as a sheet over the library. */
+/* A project page, under the site's nav (on bone, like the library). */
 export default async function ProjectPage({ params }) {
   const { slug } = await params;
   const work = findWork(slug);
@@ -41,6 +41,7 @@ export default async function ProjectPage({ params }) {
   return (
     <main>
       <PageReady />
+      <Nav tone="paper" />
       <JsonLd
         data={[
           // a stand-in project is not claimed as the studio's work
@@ -49,7 +50,7 @@ export default async function ProjectPage({ params }) {
         ]}
       />
       <Project work={work} next={nextWork(slug)} />
-      <Footer label="न्योता" />
+      <Footer />
       <Cursor />
     </main>
   );

@@ -81,16 +81,19 @@
     transform 900ms var(--ease);
 }
 
-/* the clip's panel: inset in the soft picture, like a screen laid on it */
+/* the clip's panel: a small square at the centre of the soft picture */
 .wk-clip {
   position: absolute;
-  inset: 11% 9%;
+  top: 50%;
+  left: 50%;
+  height: 58%;
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--radius-ui);
   background: var(--ink);
   box-shadow: 0 24px 60px -18px rgba(5, 10, 20, 0.55);
   opacity: 0;
-  transform: scale(0.96);
+  transform: translate(-50%, -50%) scale(0.96);
   transition:
     opacity 380ms cubic-bezier(0.23, 1, 0.32, 1),
     transform 450ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -104,13 +107,53 @@
   object-fit: cover;
 }
 
+/* the two tags, square-cornered frosted glass on the soft picture, midway down each side */
+.wk-tag {
+  position: absolute;
+  top: 50%;
+  padding: 0.3rem 0.55rem;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--pure) 70%, transparent);
+  background: color-mix(in srgb, var(--pure) 62%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 6px 18px -10px rgba(5, 10, 20, 0.35);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 -50%;
+  transition:
+    opacity 380ms cubic-bezier(0.23, 1, 0.32, 1),
+    translate 450ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.wk-tag--l {
+  left: 4%;
+  translate: -0.5rem -50%;
+}
+
+.wk-tag--r {
+  right: 4%;
+  translate: 0.5rem -50%;
+}
+
+.wk-card.is-previewing .wk-tag {
+  opacity: 1;
+  translate: 0 -50%;
+  transition-delay: 120ms;
+}
+
 .wk-card.is-previewing .wk-soft {
   opacity: 1;
 }
 
 .wk-card.is-previewing .wk-clip {
   opacity: 1;
-  transform: none;
+  transform: translate(-50%, -50%);
   transition-delay: 60ms;
 }
 
@@ -125,7 +168,8 @@
    lazy image is never fetched) */
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .wk-soft,
-  .wk-clip {
+  .wk-clip,
+  .wk-tag {
     display: none;
   }
 }

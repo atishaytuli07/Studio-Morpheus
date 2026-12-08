@@ -12,7 +12,8 @@ import "./WorkCard.css";
    are always the same thing. `headingLevel` keeps each page's outline.
 
    On hover (a real pointer only, never under reduced motion) the picture
-   goes soft and the project's clip plays, muted, in a panel over it:
+   goes soft and the project's clip plays, muted, in a small square over it,
+   with two frosted tags either side (the service, the year):
      · the soft picture is a pre-blurred copy cross-fading in, so nothing
        is blurred while it moves (opacity only);
      · the clip loads on the first hover, not with the page, and pauses the
@@ -96,6 +97,11 @@ export default function WorkCard({ work, eager = false, headingLevel = 2 }) {
                 onLoadedMetadata={onLoaded}
               />
             </span>
+            {/* two frosted tags either side of the clip: what, and when */}
+            <span className="wk-tag wk-tag--l" aria-hidden="true">{work.services[0]}</span>
+            {work.year && (
+              <span className="wk-tag wk-tag--r" aria-hidden="true">©{work.year}</span>
+            )}
           </>
         )}
       </figure>

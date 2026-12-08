@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { mountParallax } from "@/lib/parallax";
 import { mountReveal } from "@/lib/reveal";
-import Button from "@/components/ui/Button";
+import TextLink from "@/components/ui/TextLink";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { FOUNDER } from "@/content/pages";
 import { PROCESS } from "@/content/copy";
@@ -85,7 +85,7 @@ export default function Studio() {
       </section>
 
       {/* ---------- what we do ---------- */}
-      <section className="st-do theme-paper" aria-labelledby="st-do-title">
+      <section className="st-do theme-paper" id="what-we-do" aria-labelledby="st-do-title">
         <div className="st-head st-head--split">
           <div>
             <SectionHeading
@@ -99,9 +99,9 @@ export default function Studio() {
               }
             />
           </div>
-          <Button href="/#services" variant="dark" className="st-do-btn">
+          <TextLink href="/#services" size="sm">
             See the services
-          </Button>
+          </TextLink>
         </div>
         <ol className="st-list">
           {SERVICES.map((s, i) => (

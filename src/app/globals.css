@@ -257,10 +257,15 @@ section {
   --gutter: clamp(1.5rem, 5vw, 5rem); /* side margin, 72px at 1440 */
   /* Width-based, not height-based: tied to vh, a tall tablet got MORE
      padding than a desktop (128–153px against 108). */
-  --section-y: clamp(4.5rem, 7.5vw, 6.75rem); /* above and below a section */
+  --section-y: clamp(3.6rem, 6vw, 5.4rem); /* above and below a section */
   --head-gap: clamp(2.5rem, 3.75vw, 3.5rem); /* heading → content */
+  /* the gap of every two-half split. Half of it past 50% is the page's
+     middle line: where the second column, the "See all" links, the "how
+     we work" steps, the FAQ answers and the project story all start */
+  --split-gap: clamp(0.5rem, 0.85vw, 0.75rem);
 
   /* ONE section heading and ONE section label */
+  --page-title: clamp(3.25rem, 10vw, 10.5rem); /* a page's h1: studio, contact, work, a project */
   --h-size: clamp(2.75rem, 7.5vw, 7.5rem);
   --h-leading: 0.9;
   --h-tracking: -0.04em;
@@ -434,17 +439,6 @@ section {
   color: var(--muted);
 }
 
-/* A Hindi label (lang="hi", lib/lang.js): the device's own Devanagari face
-   (nothing to download), no tracking and no case change, a step larger so
-   the script reads at the size the Latin caps do. */
-.label:lang(hi) {
-  font-family: "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", "Devanagari Sangam MN", "Mangal", sans-serif;
-  font-size: calc(var(--label-size) * 1.2);
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 /* the section title: one size and voice for every section */
 .section-title {
   margin: 0;
@@ -470,14 +464,110 @@ section {
   white-space: nowrap;
 }
 
-.button--light {
-  background: var(--pure);
-  color: var(--navy);
-}
-
 .button--dark {
   background: var(--navy);
   color: var(--paper);
+}
+
+/* ---------- the text link (TextLink.jsx) ---------- */
+
+.tlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem; /* a full tap target, even at the small size */
+  gap: 0.32em;
+  color: var(--fg);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  transition: scale 160ms ease-out;
+}
+
+.tlink--lg {
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+}
+
+.tlink--sm {
+  font-size: var(--t-xl);
+  letter-spacing: -0.02em;
+}
+
+.tlink-arrow {
+  width: 0.78em;
+  height: 0.78em;
+  flex: none;
+  transition: translate 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* the words carry the rule, so it runs under them and the count only */
+.tlink-text {
+  position: relative;
+  padding-bottom: 0.12em;
+}
+
+.tlink-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(1.5px, 0.04em);
+  background: currentColor;
+  transform-origin: left;
+}
+
+.tlink-count {
+  margin-left: 0.08em;
+  font-size: max(0.3em, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.tlink:active {
+  scale: 0.98;
+}
+
+/* a mouse over it: the arrow steps forward and the rule draws itself again */
+@media (hover: hover) and (pointer: fine) {
+  .tlink:hover .tlink-arrow {
+    translate: 0.12em 0;
+  }
+
+  .tlink:hover .tlink-text::after {
+    animation: tlink-redraw 620ms cubic-bezier(0.77, 0, 0.175, 1);
+  }
+}
+
+@keyframes tlink-redraw {
+  0% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  50% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  50.01% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tlink,
+  .tlink-arrow {
+    transition: none;
+  }
+
+  .tlink:hover .tlink-text::after {
+    animation: none;
+  }
 }
 
 /* every button gives a little under the finger */
@@ -544,21 +634,6 @@ section {
   :hover > .arrow-swap svg:last-child {
     transform: translate(0, 0);
   }
-}
-
-/* The highlight bar (WhatWeDo): a solid bar that sweeps across a concept
-   word and slides away as its second-blue fill opens. One clip-path through
-   three states — closed at the left, full, closed at the right — so it is
-   reversible when scrubbed and never touches layout. */
-.hl-bar {
-  position: absolute;
-  left: -0.04em;
-  right: -0.04em;
-  top: 0.06em;
-  bottom: 0.04em;
-  background: currentColor;
-  clip-path: inset(0 100% 0 0);
-  pointer-events: none;
 }
 
 /* Underline-draw on hover, for text links (Griflan's .uline, faster).

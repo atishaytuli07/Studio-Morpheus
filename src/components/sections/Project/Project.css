@@ -12,75 +12,107 @@
   background: var(--paper);
 }
 
-/* ============ the bar ============ */
+/* ============ the title: the first screen is type ============ */
 
-/* fixed over the page; only its two controls take the pointer */
-.pj-bar {
-  position: fixed;
-  top: var(--inset);
-  left: var(--inset);
-  right: var(--inset);
-  z-index: 50;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--inset);
-  pointer-events: none;
-}
-
-.pj-pill,
-.pj-close {
-  pointer-events: auto;
-}
-
-/* the name: the site's chip, in navy */
-.pj-pill {
-  display: inline-flex;
-  align-items: center;
-  height: var(--btn-h);
-  margin: 0;
-  padding: 0 1rem;
-  border-radius: var(--radius-ui);
-  background: var(--navy);
-  color: var(--paper);
-  font-size: var(--t-base);
-  font-weight: 500;
-  white-space: nowrap;
-  box-shadow: 0 6px 24px rgba(0, 10, 30, 0.18);
-}
-
-/* close: the button's own blue square, at the button's height */
-.pj-close {
+/* one screen: the name at the top (clear of the bar), the line and the
+   scroll cue at the foot */
+/* under the nav: the name on the left, the project's line on the right,
+   sitting on the same baseline as the name's last line; the scroll cue
+   under the line. The cover follows. */
+.pj-top {
   display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-ui);
-  background: var(--accent);
-  color: #fff;
-  box-shadow: 0 6px 24px rgba(0, 10, 30, 0.18);
-  transition: transform 160ms ease-out;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: clamp(2rem, 5vw, 5rem);
+  padding: clamp(8rem, 13vw, 10.5rem) var(--gutter) clamp(2.5rem, 5vh, 3.5rem);
 }
 
-.pj-close svg {
-  width: 0.95rem;
-  height: 0.95rem;
-  transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+.pj-name {
+  margin: 0;
+  font-family: var(--display);
+  /* half the width beside the line; on a phone 10vw, so the longest
+     client word (INTERNATIONAL) still fits */
+  font-size: clamp(2rem, 6.4vw, 7.5rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--fg);
+  overflow-wrap: break-word;
 }
 
-.pj-close:active {
-  transform: scale(0.95);
+/* the title for search and screen readers, said once */
+.pj-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pj-close:hover svg {
-    transform: rotate(90deg);
+.pj-name {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: last baseline;
+}
+
+/* its two lines become the grid's own items */
+.pj-side {
+  display: contents;
+}
+
+.pj-statement {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: last baseline;
+}
+
+.pj-cue {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  margin-top: 1rem !important;
+}
+
+.pj-statement {
+  max-width: 16em;
+  margin: 0;
+  font-size: var(--t-2xl);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+
+.pj-cue {
+  flex: none;
+  margin: 0;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* each line rises out of its own mask, a beat after the one before */
+.pj-line {
+  display: block;
+  overflow: hidden;
+  /* room for descenders inside the mask */
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.pj-line > span {
+  display: block;
+  animation: pj-rise 1s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--d, 0ms) + 150ms);
+}
+
+@keyframes pj-rise {
+  from {
+    transform: translateY(105%);
   }
-}
-
-.pj-close:focus-visible {
-  outline: 2px solid var(--paper);
-  outline-offset: 3px;
 }
 
 /* ============ pictures ============ */
@@ -111,14 +143,10 @@
 .pj-open {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  column-gap: clamp(1.25rem, 2.4vw, 2.25rem);
+  column-gap: var(--split-gap);
   padding: var(--section-y) var(--gutter) clamp(3rem, 5vw, 4.5rem);
 }
 
-.pj-kicker {
-  grid-column: 1 / -1;
-  margin: 0 0 1.5rem;
-}
 
 /* the project in one paragraph: large, on four of six columns */
 .pj-intro {
@@ -137,7 +165,8 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: clamp(1.25rem, 2.4vw, 2.25rem);
+  /* the split gap: the third fact starts on the page's middle line */
+  column-gap: var(--split-gap);
   margin: clamp(2.5rem, 4vw, 3.5rem) 0 0;
   border-top: 1px solid var(--rule);
 }
@@ -159,6 +188,10 @@
 }
 
 .pj-facts a {
+  /* a full tap target around a short link, with no change to the line */
+  display: inline-block;
+  padding: 0.75rem 0;
+  margin: -0.75rem 0;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -192,14 +225,15 @@
   padding: var(--section-y) var(--gutter);
 }
 
-/* one narrow column, centred: long reading wants a short line */
+/* one reading column on the page's middle line, as the FAQ answers and
+   the "how we work" steps are: long reading wants a short line */
 .pj-story-col {
-  max-width: 38rem;
-  margin: 0 auto;
+  max-width: 36rem;
+  margin: 0 0 0 calc(50% + var(--split-gap) / 2);
 }
 
 .pj-story-label {
-  margin: 0 0 2rem;
+  margin: 0 0 var(--head-gap);
 }
 
 .pj-part + .pj-part {
@@ -209,10 +243,10 @@
 .pj-part-title {
   margin: 0 0 0.6rem;
   font-family: var(--font);
-  font-size: var(--t-lg);
+  font-size: var(--t-xl);
   font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   color: var(--fg);
 }
 
@@ -240,21 +274,16 @@
    the library's own language: the picture, then the client in blue and
    the headline, with an arrow that leans in on hover. */
 .pj-next {
-  padding: clamp(3rem, 5vw, 4.5rem) var(--inset) var(--section-y);
+  padding: var(--section-y) var(--inset);
 }
 
 .pj-next-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin: 0 calc(var(--gutter) - var(--inset)) 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--rule);
-}
-
-.pj-next-head .label {
-  margin: 0;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  margin: 0 calc(var(--gutter) - var(--inset)) var(--head-gap);
 }
 
 .pj-next-link {
@@ -332,12 +361,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pj-hero {
+  .pj-hero,
+  .pj-line > span {
     animation: none;
   }
 
-  .pj-close,
-  .pj-close svg,
   .pj-next-media img,
   .pj-next-arrow {
     transition: none;
@@ -353,14 +381,37 @@
 
   .pj-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
     row-gap: 1rem;
   }
 
+  .pj-story-col {
+    margin-left: 0;
+  }
 }
 
 @media (max-width: 600px) {
   .pj-hero {
     height: 70svh;
+  }
+
+  .pj-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pj-name {
+    font-size: 10vw;
+  }
+
+  .pj-name,
+  .pj-statement,
+  .pj-cue {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .pj-statement {
+    margin-top: 1.5rem;
   }
 
   .pj-pair {

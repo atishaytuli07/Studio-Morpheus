@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { ArrowSwap } from "@/components/ui/Icons";
 import { SERVICES, SERVICES_INTRO } from "@/content/services";
+import TextLink from "@/components/ui/TextLink";
 import "./Services.css";
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -104,7 +105,8 @@ export default function Services() {
 
       // the ring fills with the pass; the number is the card in the middle
       ringRef.current?.style.setProperty("--p", p.toFixed(4));
-      if (countRef.current) countRef.current.textContent = String(nearest + 1).padStart(2, "0");
+      if (countRef.current)
+        countRef.current.textContent = String(nearest + 1).padStart(2, "0");
     };
 
     const onScroll = () => {
@@ -114,7 +116,7 @@ export default function Services() {
     // the cards are layers only while the stage is near the screen
     const near = new IntersectionObserver(
       ([e]) => section.classList.toggle("is-live", e.isIntersecting),
-      { rootMargin: "25% 0px" }
+      { rootMargin: "25% 0px" },
     );
     near.observe(section);
 
@@ -125,7 +127,11 @@ export default function Services() {
     let lastW = window.innerWidth;
     let rq = 0;
     const onResize = () => {
-      if (window.innerWidth === lastW && window.matchMedia("(pointer: coarse)").matches) return;
+      if (
+        window.innerWidth === lastW &&
+        window.matchMedia("(pointer: coarse)").matches
+      )
+        return;
       lastW = window.innerWidth;
       cancelAnimationFrame(rq);
       rq = requestAnimationFrame(measure);
@@ -152,53 +158,75 @@ export default function Services() {
   }, []);
 
   return (
-    <section className="s4 theme-paper" id="services" ref={sectionRef} aria-labelledby="s4-title">
-      <div className="s4-stage">
-        {/* the title, in the middle of the held screen; the cards pass over it */}
-        <div className="s4-head">
-          <div>
-            <p className="label" lang="hi">
-              सेवाएँ
-            </p>
-            <h2 className="section-title" id="s4-title">
-              Services
-            </h2>
+    <>
+      <section
+        className="s4 theme-paper"
+        id="services"
+        ref={sectionRef}
+        aria-labelledby="s4-title"
+      >
+        <div className="s4-stage">
+          {/* the title, in the middle of the held screen; the cards pass over it */}
+          <div className="s4-head">
+            <div>
+              <h2 className="section-title" id="s4-title">
+                Services
+              </h2>
+            </div>
+            <p className="s4-intro">{SERVICES_INTRO}</p>
           </div>
-          <p className="s4-intro">{SERVICES_INTRO}</p>
-        </div>
 
-        <ul className="s4-track" ref={trackRef}>
-          {SERVICES.map((s, i) => (
-            <li className="s4-card" key={s.name}>
-              <Link
-                className="s4-link"
-                href={`/contact?service=${encodeURIComponent(s.name)}`}
-                aria-label={`${s.name}: start a project`}
-              >
-                <img src={`/services/photo/service-${i + 1}.jpg`} alt={`${s.name} by studio morpheus.`} loading="lazy" />
-                <span className="s4-shade" aria-hidden="true" />
-                <span className="s4-foot">
-                  <span className="s4-text">
-                    <span className="s4-name">{s.name}</span>
-                    <span className="s4-line">{s.line}</span>
+          <ul className="s4-track" ref={trackRef}>
+            {SERVICES.map((s, i) => (
+              <li className="s4-card" key={s.name}>
+                <Link
+                  className="s4-link"
+                  href={`/contact?service=${encodeURIComponent(s.name)}`}
+                  aria-label={`${s.name}: start a project`}
+                >
+                  <img
+                    src={`/services/photo/service-${i + 1}.jpg`}
+                    alt={`${s.name} by studio morpheus.`}
+                    loading="lazy"
+                  />
+                  <span className="s4-shade" aria-hidden="true" />
+                  <span className="s4-foot">
+                    <span className="s4-text">
+                      <span className="s4-name">{s.name}</span>
+                      <span className="s4-line">{s.line}</span>
+                    </span>
+                    <ArrowSwap />
                   </span>
-                  <ArrowSwap />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-        {/* the pass, as a ring: fills as the row crosses; the number is the
+          {/* the pass, as a ring: fills as the row crosses; the number is the
             card in the middle */}
-        <div className="s4-ring" ref={ringRef} aria-hidden="true">
-          <svg viewBox="0 0 48 48">
-            <circle className="s4-ring-track" cx="24" cy="24" r="21" />
-            <circle className="s4-ring-fill" cx="24" cy="24" r="21" pathLength="1" />
-          </svg>
-          <span ref={countRef}>01</span>
+          <div className="s4-ring" ref={ringRef} aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <circle className="s4-ring-track" cx="24" cy="24" r="21" />
+              <circle
+                className="s4-ring-fill"
+                cx="24"
+                cy="24"
+                r="21"
+                pathLength="1"
+              />
+            </svg>
+            <span ref={countRef}>01</span>
+          </div>
         </div>
+      </section>
+
+      {/* after the pass: every discipline, written out, on the studio page.
+        Outside the section, whose height the pass sets. */}
+      <div className="s4-more theme-paper">
+        <TextLink href="/studio#what-we-do" count={SERVICES.length}>
+          See all services
+        </TextLink>
       </div>
-    </section>
+    </>
   );
 }

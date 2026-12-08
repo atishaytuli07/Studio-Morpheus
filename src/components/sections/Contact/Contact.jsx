@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { mountReveal } from "@/lib/reveal";
 import { ArrowSwap } from "@/components/ui/Icons";
 import { EMAIL, MAILTO, PHONE, SOCIALS } from "@/content/site";
+import { briefMailto } from "@/lib/brief";
 import { SERVICES } from "@/content/services";
 import { NEXT_STEPS } from "@/content/pages";
 import "./Contact.css";
@@ -34,20 +35,8 @@ export default function Contact() {
 
   const send = (e) => {
     e.preventDefault();
-    const subject = picked.length ? `New project: ${picked.join(", ")}` : "New project";
-    const body = [
-      "Hi Sakshi,",
-      "",
-      message.trim() || "I'd love to talk about a project.",
-      "",
-      picked.length ? `What we need: ${picked.join(", ")}` : null,
-      name.trim() ? `From: ${name.trim()}` : null,
-    ]
-      .filter((l) => l !== null)
-      .join("\n");
     // a mailto: link opens the mail app; it is not a page navigation
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = `${MAILTO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = briefMailto({ picked, message, name });
   };
 
   return (

@@ -84,6 +84,12 @@
   scrollbar-width: none;
 }
 
+/* held by the mouse: free movement, no snapping, no text selection */
+.t3-track.is-dragging {
+  scroll-snap-type: none;
+  user-select: none;
+}
+
 .t3-track::-webkit-scrollbar {
   display: none;
 }

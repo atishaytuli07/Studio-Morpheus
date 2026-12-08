@@ -12,8 +12,6 @@ export const HERO_LINES = [
 export const STATEMENT =
   "A creative studio for brands that dream in bold strategy, design and film, built end to end.";
 
-/* the statement's words that take the second blue (never the first word) */
-export const STATEMENT_HIGHLIGHTS = ["dream", "design", "film,"];
 
 /* real service names only, round the spinning badge */
 export const BADGE = "BRANDING, DESIGN, ILLUSTRATION, MARKETING, ";

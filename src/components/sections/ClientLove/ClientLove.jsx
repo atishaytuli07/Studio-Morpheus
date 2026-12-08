@@ -50,7 +50,7 @@ function VideoCard({ item }) {
 }
 
 /* Client love: simple cards on bone, in one row that scrolls sideways
-   (a swipe, a trackpad, or the two arrows). Two written words, then a
+   (a swipe, a trackpad, a mouse drag, or the two arrows). Two written words, then a
    video, and again. Same ground, same ink, same frame as the work cards. */
 export default function ClientLove() {
   const trackRef = useRef(null);
@@ -64,11 +64,92 @@ export default function ClientLove() {
       const end = t.scrollLeft + t.clientWidth > t.scrollWidth - 8;
       setEdge((p) => (p.start === start && p.end === end ? p : { start, end }));
     };
+    /* Mouse drag: grab the row and throw it. Touch and trackpads already
+       scroll it natively, so only a mouse is handled here. Snapping is off
+       while the hand holds the row, and a drag never counts as a click
+       (a video does not start because the row was dragged across it). */
+    let down = false;
+    let moved = false;
+    let x0 = 0;
+    let left0 = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let v = 0;
+    let glide = 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const onDown = (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      cancelAnimationFrame(glide);
+      down = true;
+      moved = false;
+      x0 = lastX = e.clientX;
+      lastT = e.timeStamp;
+      left0 = t.scrollLeft;
+      v = 0;
+    };
+    const onMove = (e) => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) < 6) return;
+      if (!moved) {
+        moved = true;
+        t.setPointerCapture(e.pointerId);
+        t.classList.add("is-dragging");
+      }
+      t.scrollLeft = left0 - dx;
+      const dt = e.timeStamp - lastT || 16;
+      v = (lastX - e.clientX) / dt;
+      lastX = e.clientX;
+      lastT = e.timeStamp;
+    };
+    const release = () => {
+      t.classList.remove("is-dragging");
+      // let snap take over once the glide has settled
+      t.scrollBy({ left: 0 });
+    };
+    const onUp = (e) => {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      if (t.hasPointerCapture(e.pointerId)) t.releasePointerCapture(e.pointerId);
+      if (reduce || Math.abs(v) < 0.05) return release();
+      let speed = v * 16;
+      const step = () => {
+        t.scrollLeft += speed;
+        speed *= 0.92;
+        if (Math.abs(speed) > 0.5) glide = requestAnimationFrame(step);
+        else release();
+      };
+      glide = requestAnimationFrame(step);
+    };
+    // a drag ends in a click on whatever is under the pointer: swallow it
+    const onClick = (e) => {
+      if (!moved) return;
+      e.preventDefault();
+      e.stopPropagation();
+      moved = false;
+    };
+    const noGhost = (e) => e.preventDefault();
+
     read();
     t.addEventListener("scroll", read, { passive: true });
+    t.addEventListener("pointerdown", onDown);
+    t.addEventListener("pointermove", onMove);
+    t.addEventListener("pointerup", onUp);
+    t.addEventListener("pointercancel", onUp);
+    t.addEventListener("click", onClick, true);
+    t.addEventListener("dragstart", noGhost);
     window.addEventListener("resize", read);
     return () => {
+      cancelAnimationFrame(glide);
       t.removeEventListener("scroll", read);
+      t.removeEventListener("pointerdown", onDown);
+      t.removeEventListener("pointermove", onMove);
+      t.removeEventListener("pointerup", onUp);
+      t.removeEventListener("pointercancel", onUp);
+      t.removeEventListener("click", onClick, true);
+      t.removeEventListener("dragstart", noGhost);
       window.removeEventListener("resize", read);
     };
   }, []);
@@ -88,7 +169,6 @@ export default function ClientLove() {
       <header className="t3-head">
         <div>
           <SectionHeading
-            label="क्लाइंट्स का प्यार"
             title={<span id="t3-title">Client love</span>}
           />
         </div>
