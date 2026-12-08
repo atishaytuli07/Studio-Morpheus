@@ -253,7 +253,7 @@ export async function mountWordmarkFluid({ container, svg, pointerTarget }) {
   let running = true;
   // below 1000px wide the effect stands down (as it would at mount)
   let disabled = false;
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
   /* At rest it stops. The ripple field decays by RELAXATION a frame
      (0.94^120 is under 0.001), so two seconds after the pointer last moved
      there is nothing left in it; the only motion left would be the ambient
@@ -268,7 +268,8 @@ export async function mountWordmarkFluid({ container, svg, pointerTarget }) {
     sleeping = false;
     const moving = Math.abs(mouse.vX) > 0.0001 || Math.abs(mouse.vY) > 0.0001;
     still = moving ? 0 : still + 1;
-    uniforms.uTime.value = clock.getElapsedTime();
+    timer.update();
+    uniforms.uTime.value = timer.getElapsed();
     updateField();
     renderer.render(scene, camera);
     if (still > IDLE_AFTER) {

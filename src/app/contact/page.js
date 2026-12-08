@@ -33,7 +33,7 @@ export default function ContactPage() {
       <Suspense>
         <Contact />
       </Suspense>
-      <Footer label="न्योता" />
+      <Footer />
       <Cursor />
     </main>
   );

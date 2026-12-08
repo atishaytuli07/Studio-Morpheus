@@ -284,3 +284,18 @@
   width: 0.8rem;
   height: 0.8rem;
 }
+
+/* "see all services": under the pass, on the right-hand half, like "see
+   all projects" above it */
+.s4-more {
+  position: relative;
+  z-index: 1;
+  /* as "See all projects": a heading's gap above, a section's air below */
+  padding: var(--head-gap) var(--gutter) var(--section-y) calc(50% + var(--split-gap) / 2);
+}
+
+@media (max-width: 900px) {
+  .s4-more {
+    padding-left: var(--gutter);
+  }
+}

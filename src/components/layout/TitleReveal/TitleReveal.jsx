@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
    view: a short lift and fade, transform and opacity only. The hidden
    start state exists only once this has run (html.tr-on), so without
    script, or under reduced motion, titles simply show. */
-const TITLES = ".section-title, .fq-title, .st-title";
+const TITLES = ".section-title, .st-title";
 
 export default function TitleReveal() {
   const path = usePathname();

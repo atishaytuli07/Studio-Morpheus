@@ -27,7 +27,7 @@ export default function StudioPage() {
       <PageHero {...STUDIO_HERO} />
       <Studio />
       {/* the close section, paused for now: <Close /> */}
-      <Footer label="न्योता" />
+      <Footer />
       <Cursor />
     </main>
   );

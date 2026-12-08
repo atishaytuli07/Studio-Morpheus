@@ -1,0 +1,413 @@
+/* The contact sheet: the page dims, a navy sheet with the brief, and a
+   smaller one under it with the email and the phone. The dialog itself is
+   the full screen and scrolls; the sheets sit centred in it. */
+
+/* The site's own cursor lives in the page, and the dialog sits in the top
+   layer above it, so inside the sheet the system cursor comes back. */
+.has-cursor .cm,
+.has-cursor .cm * {
+  cursor: auto !important;
+}
+
+.has-cursor .cm :is(button, a, label, input[type="checkbox"], input[type="radio"]) {
+  cursor: pointer !important;
+}
+
+.has-cursor .cm :is(input[type="text"], textarea) {
+  cursor: text !important;
+}
+
+/* and the site's cursor, left behind the dim, steps away until it closes */
+html.cm-lock .cur {
+  opacity: 0;
+}
+
+/* the page behind does not scroll while it is open */
+html.cm-lock {
+  overflow: hidden;
+}
+
+.cm {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cm::backdrop {
+  background: rgba(5, 10, 20, 0.6);
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.cm.is-open::backdrop {
+  opacity: 1;
+}
+
+.cm-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.75rem, 1.2vw, 1rem);
+  min-height: 100%;
+  padding: clamp(1rem, 6vh, 4.5rem) var(--gutter);
+}
+
+/* the sheets: navy, the content radius, rising in one after the other */
+.cm-sheet {
+  /* about two thirds of the screen, never narrower than the form needs */
+  width: min(100%, max(64vw, 44rem));
+  padding: clamp(1.5rem, 3.2vw, 3rem);
+  border-radius: var(--radius);
+  background: var(--navy);
+  box-shadow: 0 40px 120px -40px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 380ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 480ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cm.is-open .cm-sheet {
+  opacity: 1;
+  transform: none;
+}
+
+.cm.is-open .cm-direct {
+  transition-delay: 70ms;
+}
+
+/* closing is quicker than opening */
+.cm:not(.is-open) .cm-sheet {
+  transition-duration: 200ms;
+}
+
+.cm-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.cm-top .label,
+.cm-direct .label {
+  margin: 0;
+}
+
+.cm-close {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t-base);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cm-close:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---------- the brief: the ask on the left, the form on the right ---------- */
+
+.cm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  row-gap: 2.5rem;
+}
+
+/* the ask stays in view while the form scrolls past it */
+.cm-intro {
+  position: sticky;
+  top: clamp(1.5rem, 4vh, 3rem);
+  align-self: start;
+}
+
+.cm-title {
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+  font-family: var(--display);
+  font-size: var(--t-statement);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+
+.cm-note {
+  max-width: 26em;
+  margin: 0 0 1rem;
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.cm-note a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cm-form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+.cm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cm-q {
+  padding: 0;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* the fields: no box, one rule under them */
+.cm-field input,
+.cm-field textarea {
+  width: 100%;
+  padding: 0.5rem 0 0.7rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t-xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  resize: none;
+  transition: border-color 200ms ease;
+}
+
+.cm-field textarea {
+  line-height: 1.3;
+}
+
+.cm-field input::placeholder,
+.cm-field textarea::placeholder {
+  color: var(--fg);
+  opacity: 0.35;
+}
+
+.cm-field input:focus,
+.cm-field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--fg);
+}
+
+.cm-field input:focus-visible,
+.cm-field textarea:focus-visible {
+  box-shadow: 0 1px 0 0 var(--fg);
+}
+
+/* the choices: a ring (or a square) and the words */
+.cm-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cm-set .cm-q {
+  margin-bottom: 0.75rem;
+}
+
+.cm-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.cm-options--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.25rem;
+}
+
+.cm-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-size: var(--t-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.cm-option input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  border: 1.5px solid color-mix(in srgb, var(--fg) 55%, transparent);
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.cm-option--radio input {
+  border-radius: 50%;
+}
+
+.cm-option input::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: inherit;
+  background: var(--navy);
+  scale: 0;
+  transition: scale 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cm-option input:checked {
+  border-color: var(--fg);
+  background: var(--fg);
+}
+
+.cm-option input:checked::after {
+  scale: 1;
+}
+
+.cm-option input:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* ---------- send: type, like "see all projects" ---------- */
+
+.cm-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.cm-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  cursor: pointer;
+  transition: scale 160ms ease-out;
+}
+
+.cm-submit svg {
+  width: 0.7em;
+  height: 0.7em;
+  transition: translate 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cm-submit:active {
+  scale: 0.98;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cm-submit:hover svg {
+    translate: 0.15em 0;
+  }
+}
+
+.cm-submit:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 6px;
+}
+
+.cm-hint {
+  margin: 0;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---------- the second sheet: the email and the phone ---------- */
+
+.cm-direct-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.cm-direct .tlink {
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 900px) {
+  .cm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cm-intro {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .cm-wrap {
+    padding: 0.5rem;
+  }
+
+  .cm-options--grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cm-direct .tlink--lg {
+    font-size: clamp(1.4rem, 7vw, 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm::backdrop,
+  .cm-sheet,
+  .cm-option input,
+  .cm-option input::after,
+  .cm-submit,
+  .cm-submit svg {
+    transition: none;
+  }
+}

@@ -30,7 +30,7 @@ export default function NotFound() {
   return (
     <main className="nf">
       <div className="nf-dream" aria-hidden="true">
-        <img src={DREAM_SOFT} alt="" />
+        <img src={DREAM_SOFT} alt="" loading="lazy" />
       </div>
 
       <header className="nf-bar">

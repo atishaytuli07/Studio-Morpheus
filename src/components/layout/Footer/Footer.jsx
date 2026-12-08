@@ -5,7 +5,6 @@ import gsap from "gsap";
 
 import { WORDMARK_GLYPHS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
 import Button from "@/components/ui/Button";
-import { langOf } from "@/lib/lang";
 import { MAILTO, EMAIL, PHONE, SOCIALS, NAV_LINKS, CTA_HREF, AI_PROMPT, AI_ASK } from "@/content/site";
 import "./Footer.css";
 
@@ -69,7 +68,7 @@ const COLUMNS = [
 
 /* `label` is the section's mono label: home numbers its sections, other
    pages do not. */
-export default function Footer({ label = "न्योता" }) {
+export default function Footer({ label }) {
   const ref = useRef(null);
   const counterRef = useRef(null);
 
@@ -144,9 +143,7 @@ export default function Footer({ label = "न्योता" }) {
             The small brand mark went: it was redundant under the wordmark. */}
         <div className="f2-row">
           <div className="f2-invite">
-            <p className="label f2-label" lang={langOf(label)}>
-              {label}
-            </p>
+            {label && <p className="label f2-label">{label}</p>}
             <h2 className="f2-line">Have a dream? Let&apos;s build it.</h2>
 
             {/* and under it, ask an AI about the studio: each logo opens that assistant with

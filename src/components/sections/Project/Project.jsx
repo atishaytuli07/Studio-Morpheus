@@ -2,40 +2,27 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 import { mountReveal } from "@/lib/reveal";
-import Button from "@/components/ui/Button";
+import TextLink from "@/components/ui/TextLink";
 import { ArrowIcon } from "@/components/ui/Icons";
-import { media } from "@/content/work";
+import { WORK, media } from "@/content/work";
 import "./Project.css";
 
-/* One project, opened from the library like a sheet laid over it:
+/* One project, opened from the library:
 
-     · the bar     — the project's name on the left, a close square on the
-                     right (back to all work; Escape does the same). It stays
-                     at the top the whole way down.
-     · the hero    — the cover, the full screen, framed;
+     · the title   — under the site's nav: the client and year, large, on
+                     the left; the project's line and a scroll cue on the
+                     right. Each line rises out of its own mask;
+     · the cover   — the picture, the full screen, framed;
      · the opening — the project in one large paragraph, then its facts;
      · the gallery — pictures in sequence, a full row or a pair;
      · the story   — the write-up, in a narrow column;
      · next        — the following project, one click on. */
 export default function Project({ work, next }) {
   const ref = useRef(null);
-  const router = useRouter();
 
   useEffect(() => mountReveal(ref.current), []);
-
-  // Escape closes the sheet, as the close square does
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key !== "Escape" || e.defaultPrevented || document.fullscreenElement) return;
-      if (e.target.closest?.("input, textarea, select, video, [contenteditable]")) return;
-      router.push("/work");
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
 
   const facts = [
     ["Client", work.client],
@@ -45,26 +32,36 @@ export default function Project({ work, next }) {
 
   return (
     <article className="pj" ref={ref} aria-labelledby="pj-title">
-      {/* ---------- the bar ---------- */}
-      <div className="pj-bar">
-        <p className="pj-pill">{work.client}</p>
-        <Link className="pj-close" href="/work" aria-label="Close, back to all work">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
-        </Link>
-      </div>
+      {/* ---------- the title: the first screen is type ---------- */}
+      <header className="pj-top theme-paper">
+        <h1 className="pj-name" id="pj-title">
+          <span className="pj-line">
+            <span style={{ "--d": "0ms" }}>{work.client}</span>
+          </span>
+          {work.year && (
+            <span className="pj-line">
+              <span style={{ "--d": "90ms" }}>{work.year}</span>
+            </span>
+          )}
+          <span className="pj-sr">: {work.title}</span>
+        </h1>
+        <div className="pj-side">
+          <p className="pj-line pj-statement" aria-hidden="true">
+            <span style={{ "--d": "260ms" }}>{work.title}</span>
+          </p>
+          <p className="pj-line pj-cue" aria-hidden="true">
+            <span style={{ "--d": "380ms" }}>(Scroll)</span>
+          </p>
+        </div>
+      </header>
 
-      {/* ---------- the hero ---------- */}
+      {/* ---------- the cover ---------- */}
       <figure className="pj-hero pj-media" style={media(work.cover).frame}>
         <img style={media(work.cover).img} src={work.cover} alt={`${work.title}: ${work.client} by studio morpheus.`} fetchPriority="high" />
       </figure>
 
       {/* ---------- the opening ---------- */}
       <section className="pj-open theme-paper">
-        <h1 className="label pj-kicker" id="pj-title">
-          {work.client} · {work.title}
-        </h1>
         <p className="pj-intro" data-reveal>
           {work.intro}
         </p>
@@ -109,10 +106,12 @@ export default function Project({ work, next }) {
 
       {/* ---------- the story ---------- */}
       <section className="pj-story theme-paper" aria-labelledby="pj-story-label">
+        {/* the title on the gutter, as every section opens; the text in a
+            narrow reading column */}
+        <h2 className="section-title pj-story-label" id="pj-story-label">
+          The story
+        </h2>
         <div className="pj-story-col">
-          <h2 className="label pj-story-label" id="pj-story-label">
-            the story
-          </h2>
           {work.story.map((part) => (
             <div className="pj-part" key={part.heading} data-reveal>
               <h3 className="pj-part-title">{part.heading}</h3>
@@ -127,12 +126,12 @@ export default function Project({ work, next }) {
       {/* ---------- next ---------- */}
       <section className="pj-next theme-paper" aria-labelledby="pj-next-label">
         <div className="pj-next-head">
-          <h2 className="label" id="pj-next-label">
-            next project
+          <h2 className="section-title" id="pj-next-label">
+            Next project
           </h2>
-          <Button href="/work" variant="dark" className="pj-all">
+          <TextLink href="/work" count={WORK.length} size="sm">
             All work
-          </Button>
+          </TextLink>
         </div>
         <Link className="pj-next-link" href={`/work/${next.slug}`}>
           <figure className="pj-media pj-next-media" style={media(next.cover).frame}>

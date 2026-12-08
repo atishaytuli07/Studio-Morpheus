@@ -4,7 +4,8 @@
 
 .w2 {
   position: relative;
-  /* half the usual air below: services follows straight on */
+  /* no air below: services' sticky stage brings its own, so the gap
+     to its title is one section's, like everywhere else */
   padding: var(--section-y) var(--gutter) 0;
   overflow: hidden;
 }
@@ -19,10 +20,6 @@
   margin-bottom: var(--head-gap);
 }
 
-.w2-label {
-  margin: 0 0 1rem;
-}
-
 
 /* --- the grid --- */
 
@@ -31,7 +28,7 @@
 .w2-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(0.5rem, 0.85vw, 0.75rem);
+  column-gap: var(--split-gap);
   row-gap: clamp(1.75rem, 2.6vw, 2.5rem);
   margin: 0;
   padding: 0;
@@ -44,15 +41,18 @@
    the arrow swapping on hover. It was an outline box — a fifth button
    style, seen nowhere else. */
 /* centred under the grid (flex + auto margins) */
+/* "see all projects": under the right-hand column, where the eye ends */
 .w2-all {
   display: flex;
   width: max-content;
-  margin: clamp(3.5rem, 8vh, 5.5rem) auto 0;
-  transition: scale 160ms ease-out;
+  /* the "See all" links' one spacing: a heading's gap above the link */
+  margin: var(--head-gap) 0 0 calc(50% + var(--split-gap) / 2);
 }
 
-.w2-all:active {
-  scale: 0.97;
+@media (max-width: 900px) {
+  .w2-all {
+    margin-left: 0;
+  }
 }
 
 /* --- reduced motion: everything visible --- */

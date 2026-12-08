@@ -22,7 +22,7 @@
   margin: 0;
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(3.25rem, 10vw, 10.5rem);
+  font-size: var(--page-title);
   line-height: 0.9;
   letter-spacing: -0.045em;
   color: var(--fg);
@@ -51,7 +51,8 @@
 .ph-foot {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(2rem, 5vw, 5rem);
+  /* the facts start on the page's middle line */
+  gap: var(--split-gap);
   align-items: end;
   margin-top: clamp(2.5rem, 5vw, 4.5rem);
   animation: ph-fade 1s var(--ease) both;
@@ -61,6 +62,7 @@
 .ph-lead {
   margin: 0;
   max-width: 30em;
+  padding-right: clamp(2rem, 5vw, 5rem);
   font-size: var(--t-xl);
   font-weight: 500;
   line-height: 1.35;
@@ -120,6 +122,11 @@
 
   .ph-foot {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(2rem, 5vw, 3rem);
+  }
+
+  .ph-lead {
+    padding-right: 0;
   }
 }
 

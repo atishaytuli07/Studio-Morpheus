@@ -14,11 +14,18 @@
 .ct-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(2rem, 6vw, 6rem);
+  /* the brief starts on the page's middle line */
+  column-gap: var(--split-gap);
   align-items: start;
 }
 
 /* ============ reach us ============ */
+
+/* held off the middle line, so the address never runs into the brief */
+.ct-reach {
+  min-width: 0;
+  padding-right: clamp(2rem, 6vw, 6rem);
+}
 
 .ct-email {
   position: relative;
@@ -290,6 +297,10 @@
   .ct-grid {
     grid-template-columns: minmax(0, 1fr);
     row-gap: clamp(3rem, 8vw, 4rem);
+  }
+
+  .ct-reach {
+    padding-right: 0;
   }
 }
 
