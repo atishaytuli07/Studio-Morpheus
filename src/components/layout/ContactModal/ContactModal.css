@@ -70,25 +70,23 @@ html.cm-lock {
   border-radius: var(--radius);
   background: var(--navy);
   box-shadow: 0 40px 120px -40px rgba(0, 0, 0, 0.6);
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 380ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 480ms cubic-bezier(0.23, 1, 0.32, 1);
+  /* below the screen until opened: it rises from the bottom edge, the
+     way the page sheet lifts (components/layout/PageCurtain) */
+  transform: translateY(100vh);
+  transition: transform 720ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .cm.is-open .cm-sheet {
-  opacity: 1;
   transform: none;
 }
 
 .cm.is-open .cm-direct {
-  transition-delay: 70ms;
+  transition-delay: 60ms;
 }
 
-/* closing is quicker than opening */
+/* closing is quicker than opening, and drops straight back down */
 .cm:not(.is-open) .cm-sheet {
-  transition-duration: 200ms;
+  transition: transform 340ms cubic-bezier(0.55, 0, 0.75, 0.2);
 }
 
 .cm-top {
@@ -154,7 +152,7 @@ html.cm-lock {
 
 .cm-note {
   max-width: 26em;
-  margin: 0 0 1rem;
+  margin: 0;
   font-size: var(--t-body);
   font-weight: 500;
   line-height: 1.5;
@@ -360,18 +358,73 @@ html.cm-lock {
   color: var(--muted);
 }
 
+.cm-hint--error {
+  color: var(--fg);
+}
+
+.cm-hint a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cm-submit:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* the bot trap: in the form, never on screen */
+.cm-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* once sent, the form's place holds the thank-you */
+.cm-done {
+  gap: 0.75rem;
+}
+
+.cm-done-title {
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.cm-done-line {
+  margin: 0;
+  font-size: var(--t-body);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
 /* ---------- the second sheet: the email and the phone ---------- */
+
+/* on the form's grid: the label in the first column, the two links in
+   the second, where the form's fields and the Send line start */
+.cm-direct {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  row-gap: 1rem;
+  align-items: baseline;
+}
 
 .cm-direct-links {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
+  gap: 0.25rem;
 }
 
 .cm-direct .tlink {
   color: var(--fg);
+  /* a step under the small link size, so the whole address holds one
+     line in the column, down to a phone */
+  font-size: var(--t-lg);
   overflow-wrap: anywhere;
 }
 
@@ -385,6 +438,10 @@ html.cm-lock {
   .cm-intro {
     position: static;
   }
+
+  .cm-direct {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 600px) {
@@ -395,13 +452,13 @@ html.cm-lock {
   .cm-options--grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .cm-direct .tlink--lg {
-    font-size: clamp(1.4rem, 7vw, 2rem);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cm-sheet {
+    transform: none;
+  }
+
   .cm::backdrop,
   .cm-sheet,
   .cm-option input,

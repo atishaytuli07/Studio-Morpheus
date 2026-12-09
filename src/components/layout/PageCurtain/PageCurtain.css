@@ -1,0 +1,54 @@
+/* the page transition's sheet: see PageCurtain.jsx */
+.pc {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  background: var(--pc-bg, #002459);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pc.is-cover {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  will-change: opacity, transform;
+  transition: opacity 140ms ease-out;
+}
+
+.pc.is-lift {
+  /* starts fast and eases in to rest: the new page shows at once */
+  transform: translateY(-100%);
+  transition: transform 620ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* the slow-line mark: only after a wait (PageCurtain.jsx: is-wait) */
+.pc-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem;
+  fill: var(--pc-fg, #eeede4);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+.pc.is-wait .pc-mark {
+  opacity: 1;
+  animation: pc-turn 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* the mark leaves with the sheet, but fades first */
+.pc.is-lift .pc-mark {
+  opacity: 0;
+  transition-duration: 150ms;
+}
+
+@keyframes pc-turn {
+  to {
+    rotate: 90deg;
+  }
+}

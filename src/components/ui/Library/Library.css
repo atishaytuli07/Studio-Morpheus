@@ -1,0 +1,412 @@
+/* A library page (Library.jsx): /work and /services. The heading centred
+   and compact, on bone; a bar with the count and Grid / List; then the
+   cards on the page's gutter, or one big line each. */
+
+.lib-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  /* clears the nav bar */
+  padding: clamp(8rem, 13vw, 10.5rem) var(--gutter) clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.lib-label {
+  margin: 0 0 1rem;
+  animation: lib-fade 0.9s var(--ease) 0.1s both;
+}
+
+.lib-title {
+  /* the page's h1: the size every page opens with */
+  font-size: var(--page-title);
+  letter-spacing: -0.045em;
+  animation: lib-fade 1s var(--ease) 0.2s both;
+}
+
+.lib-dot {
+  color: var(--blue); /* large text: 4.40:1 on bone passes */
+}
+
+.lib-lead {
+  max-width: 26em;
+  margin: 1.5rem 0 0;
+  font-size: var(--t-xl);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+  text-wrap: balance;
+  animation: lib-fade 1s var(--ease) 0.32s both;
+}
+
+/* on the navy (the studio page): the section's full space below, before
+   the bone section that follows, and the dot in the navy's own blue */
+.lib-head--navy {
+  padding-bottom: var(--section-y);
+}
+
+.lib-head--navy .lib-dot {
+  color: var(--accent2);
+}
+
+/* its lead is a longer paragraph: a wider measure, so it reads as three
+   long lines under the title instead of a narrow block */
+.lib-head--navy .lib-lead {
+  max-width: 40em;
+}
+
+/* the facts under the lead: three, centred, a hairline above */
+.lib-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem clamp(2.5rem, 6vw, 5.5rem);
+  margin: clamp(2.5rem, 4vw, 3.5rem) 0 0;
+  padding-top: clamp(1.5rem, 2.4vw, 2rem);
+  border-top: 1px solid var(--rule);
+  animation: lib-fade 1s var(--ease) 0.44s both;
+}
+
+.lib-facts div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.lib-facts dt {
+  margin: 0;
+}
+
+.lib-facts dd {
+  margin: 0;
+  font-size: var(--t-base);
+  font-weight: 500;
+  color: var(--fg);
+}
+
+/* a phone: three even columns, never two and one */
+@media (max-width: 560px) {
+  .lib-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .lib-facts dd {
+    text-wrap: balance;
+  }
+}
+
+/* the bar over the work: the count, and Grid / List as two words, the
+   one on screen in ink and underlined */
+.lib-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(1.25rem, 2vw, 1.75rem);
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.lib-count {
+  margin: 0;
+}
+
+.lib-count sup {
+  font-size: 0.75em;
+}
+
+.lib-views {
+  display: flex;
+  gap: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+.lib-view {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--t-base);
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition:
+    color 200ms ease,
+    text-decoration-color 200ms ease;
+}
+
+.lib-view[aria-pressed="true"] {
+  color: var(--fg);
+  text-decoration-color: currentColor;
+  cursor: default;
+}
+
+.lib-view:focus-visible {
+  outline: 2px solid var(--blue-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lib-view[aria-pressed="false"]:hover {
+    color: var(--fg);
+  }
+}
+
+/* ============ the grid ============ */
+
+.lib-grid-wrap {
+  position: relative;
+  z-index: 1;
+  /* the heading's own padding is the space above; the cards on the gutter */
+  padding: 0 var(--gutter) var(--section-y);
+}
+
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--split-gap);
+  row-gap: clamp(1.75rem, 2.6vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ============ the list ============ */
+
+.lib-list {
+  /* the bar's hairline is the list's first line */
+  margin: calc(-1 * clamp(1.25rem, 2vw, 1.75rem)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lib-row {
+  --row-py: clamp(0.9rem, 1.6vw, 1.5rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 2rem;
+  padding: var(--row-py) 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--fg);
+}
+
+.lib-row-thumb {
+  display: none;
+}
+
+/* the client's name at display size: the line is the project */
+.lib-row-name {
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 6vw, 6.5rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  transition: transform 450ms var(--ease);
+}
+
+.lib-row-meta {
+  font-size: var(--t-base);
+  font-weight: 500;
+  color: var(--muted);
+  text-align: right;
+  /* a project's services fit one line; a service's own line may take two */
+  max-width: 22em;
+  text-wrap: balance;
+}
+
+/* The fill: navy from screen edge to screen edge, over the hairlines,
+   holding the same words in bone on the same grid. It opens from the
+   middle by clip-path, so fill and words are one layer and never out of
+   step; leaving one line for the next, the old one closes as the new one
+   opens. */
+.lib-row-fill {
+  position: absolute;
+  inset: -1px calc(-1 * var(--gutter));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 2rem;
+  padding: calc(var(--row-py) + 1px) var(--gutter);
+  background: var(--navy);
+  color: var(--paper);
+  clip-path: inset(50% 0 50% 0);
+  opacity: 0;
+  /* leaving: the bar fades away where it is, then quietly resets its
+     clip for the next time */
+  transition:
+    opacity 320ms ease-out,
+    clip-path 0s linear 320ms;
+  pointer-events: none;
+}
+
+.lib-row-fill .lib-row-meta {
+  color: color-mix(in srgb, var(--paper) 72%, var(--navy));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* arriving: it opens from the middle */
+  .lib-row:hover .lib-row-fill {
+    clip-path: inset(0);
+    opacity: 1;
+    transition:
+      clip-path 420ms var(--ease),
+      opacity 0s;
+  }
+
+  /* both copies of the name move together */
+  .lib-row:hover .lib-row-name {
+    transform: translateX(clamp(0.5rem, 1vw, 1rem));
+  }
+}
+
+.lib-row:focus-visible .lib-row-fill {
+  clip-path: inset(0);
+  opacity: 1;
+}
+
+.lib-row:focus-visible {
+  outline: 2px solid var(--blue-ink);
+  outline-offset: 4px;
+}
+
+/* the picture that follows the pointer */
+.lib-peek {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: clamp(14rem, 22vw, 22rem);
+  aspect-ratio: 3 / 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+.lib-peek.is-on {
+  opacity: 1;
+}
+
+.lib-peek-img {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--navy);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 250ms ease-out,
+    transform 400ms var(--ease);
+}
+
+.lib-peek-img.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.lib-peek-img img {
+  width: 100%;
+  height: 100%;
+}
+
+/* touch screens and phones: nothing hovers, so the picture sits in the
+   line, the meta under the name */
+@media (hover: none), (pointer: coarse), (max-width: 700px) {
+  .lib-peek,
+  .lib-row-fill {
+    display: none;
+  }
+
+  .lib-row {
+    grid-template-columns: clamp(4.5rem, 16vw, 7rem) minmax(0, 1fr);
+    grid-template-areas:
+      "thumb name"
+      "thumb meta";
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.35rem;
+  }
+
+  .lib-row-thumb {
+    grid-area: thumb;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    background: var(--navy);
+  }
+
+  .lib-row-thumb img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .lib-row-name {
+    grid-area: name;
+    align-self: end;
+    font-size: clamp(1.75rem, 7vw, 3.5rem);
+  }
+
+  .lib-row-meta {
+    grid-area: meta;
+    align-self: start;
+    text-align: left;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-row-fill,
+  .lib-row-name,
+  .lib-peek,
+  .lib-peek-img {
+    transition: none;
+  }
+}
+
+@keyframes lib-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-label,
+  .lib-title,
+  .lib-lead,
+  .lib-facts {
+    animation: none;
+  }
+}
+
+/* three to a row (nine services make three full rows); two on a tablet */
+.lib-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(1rem, 1.6vw, 1.5rem);
+}
+
+@media (max-width: 1024px) {
+  .lib-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* phone: one card to a row */
+@media (max-width: 700px) {
+  .lib-grid,
+  .lib-grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

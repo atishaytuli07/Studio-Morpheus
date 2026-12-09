@@ -33,7 +33,7 @@
   font-size: var(--t-base);
   font-weight: 500;
   line-height: 1.3;
-  color: #2563eb; /* the statement's vivid blue: 4.40:1 on bone */
+  color: var(--blue-ink);
 }
 
 .wk-name {

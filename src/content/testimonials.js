@@ -34,16 +34,19 @@ export const TESTIMONIALS = [
 ];
 
 /* PLACEHOLDER DATA: invented for review. Replace with clients who have
-   agreed to be named before launch. */
+   agreed to be named before launch.
+   `logo`: the client's mark, one colour, in /public/clients/ (an SVG drawn
+   in navy #002459 reads best). Until one is added, the strip shows the
+   name's initial in a small disc beside the name. */
 export const CLIENTS = [
-  "Northwind",
-  "Halcyon & Co",
-  "Atlas Foods",
-  "Kiro Studio",
-  "Verde Living",
-  "Monsoon Records",
-  "Plinth",
-  "Aurum Hotels",
+  { name: "Northwind", logo: null },
+  { name: "Halcyon & Co", logo: null },
+  { name: "Atlas Foods", logo: null },
+  { name: "Kiro Studio", logo: null },
+  { name: "Verde Living", logo: null },
+  { name: "Monsoon Records", logo: null },
+  { name: "Plinth", logo: null },
+  { name: "Aurum Hotels", logo: null },
 ];
 
 /* PLACEHOLDER VIDEO: the studio's reel stands in for client video

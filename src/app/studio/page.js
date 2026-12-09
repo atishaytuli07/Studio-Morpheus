@@ -4,7 +4,7 @@ import PageReady from "@/components/layout/PageReady/PageReady";
 import Nav from "@/components/layout/Nav/Nav";
 import Cursor from "@/components/layout/Cursor/Cursor";
 import Footer from "@/components/layout/Footer/Footer";
-import PageHero from "@/components/sections/PageHero/PageHero";
+import { LibraryHead } from "@/components/ui/Library/Library";
 import Studio from "@/components/sections/Studio/Studio";
 // import Close from "@/components/sections/Close/Close"; (paused, see below)
 import { STUDIO_HERO } from "@/content/pages";
@@ -24,7 +24,7 @@ export default function StudioPage() {
       <PageReady />
       <JsonLd data={[founderSchema(), breadcrumbSchema([["Home", "/"], ["Studio", "/studio"]])]} />
       <Nav />
-      <PageHero {...STUDIO_HERO} />
+      <LibraryHead {...STUDIO_HERO} tone="navy" />
       <Studio />
       {/* the close section, paused for now: <Close /> */}
       <Footer />

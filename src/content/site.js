@@ -17,12 +17,12 @@ export const WORK_HREF = "/work";
 /* Where every "Start a project" leads */
 export const CTA_HREF = "/contact";
 
-/* Work, Studio and Contact are pages; Services is a section of the home
-   page (on home the nav scrolls to it). */
+/* the four pages in the nav (home's own Services section links to
+   /services with "See all services") */
 export const NAV_LINKS = [
   { label: "Work", href: "/work" },
   { label: "Studio", href: "/studio" },
-  { label: "Services", href: "/#services" },
+  { label: "Services", href: "/services" },
   { label: "Contact", href: "/contact" },
 ];
 

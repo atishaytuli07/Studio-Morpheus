@@ -1,12 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 
 import { mountReveal } from "@/lib/reveal";
 import { ArrowSwap } from "@/components/ui/Icons";
 import { EMAIL, MAILTO, PHONE, SOCIALS } from "@/content/site";
-import { briefMailto } from "@/lib/brief";
+import {
+  BRIEF_FAILED,
+  BRIEF_LIMITS,
+  BRIEF_SEND_NOTE,
+  BRIEF_SENT,
+  BRIEF_STARTS,
+  briefMailto,
+  briefSentLine,
+} from "@/lib/brief";
+import { useBriefSender } from "@/lib/useBriefSender";
+import { useQueryParam } from "@/lib/useQueryParam";
 import { SERVICES } from "@/content/services";
 import { NEXT_STEPS } from "@/content/pages";
 import "./Contact.css";
@@ -14,29 +23,30 @@ import "./Contact.css";
 /* The contact page's body, on bone: how to reach the studio on the left,
    a short brief on the right, and what happens after, underneath.
 
-   The brief needs no server. Sending it opens the visitor's own mail app
-   with the message already written (subject, the services picked, their
-   words, their name), addressed to the studio. Nothing is stored. */
+   The brief is sent from the site (/api/brief). If that fails, the same
+   brief can still go from the visitor's own mail app. */
 export default function Contact() {
   const ref = useRef(null);
   // a service card (home) links here as /contact?service=Branding: that
-  // discipline starts out chosen
-  const asked = useSearchParams().get("service");
-  const [picked, setPicked] = useState(() =>
-    asked && SERVICES.some((s) => s.name === asked) ? [asked] : []
-  );
+  // discipline starts out chosen, until the visitor picks for themselves
+  const asked = useQueryParam("service");
+  const [touched, setTouched] = useState(null);
+  const picked = touched ?? (asked && SERVICES.some((s) => s.name === asked) ? [asked] : []);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
+  const [start, setStart] = useState("");
+  const [email, setEmail] = useState("");
+  const [trap, setTrap] = useState("");
+  const { status, send: post } = useBriefSender();
+  const brief = { picked, message, name, email, start };
 
   useEffect(() => mountReveal(ref.current), []);
 
-  const toggle = (s) =>
-    setPicked((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
+  const toggle = (s) => setTouched(picked.includes(s) ? picked.filter((x) => x !== s) : [...picked, s]);
 
   const send = (e) => {
     e.preventDefault();
-    // a mailto: link opens the mail app; it is not a page navigation
-    window.location.href = briefMailto({ picked, message, name });
+    if (status !== "sending") post(brief, trap);
   };
 
   return (
@@ -76,6 +86,13 @@ export default function Contact() {
         </div>
 
         {/* ---------- the brief ---------- */}
+        {status === "sent" ? (
+          <div className="ct-brief ct-done" role="status">
+            <p className="label">brief sent</p>
+            <p className="ct-done-title">{BRIEF_SENT}</p>
+            <p className="ct-done-line">{briefSentLine(email)}</p>
+          </div>
+        ) : (
         <form className="ct-brief" onSubmit={send} data-reveal>
           <p className="label">start a brief</p>
 
@@ -101,6 +118,8 @@ export default function Contact() {
             <textarea
               className="ct-input"
               rows={4}
+              required
+              maxLength={BRIEF_LIMITS.message}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="The brand, the idea, the timeline. As much or as little as you like."
@@ -113,20 +132,74 @@ export default function Contact() {
               className="ct-input"
               type="text"
               autoComplete="name"
-              placeholder="So we know who to write back to"
+              maxLength={BRIEF_LIMITS.name}
+              placeholder="So we know who we're talking to"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </label>
 
+          <label className="ct-field">
+            <span className="ct-q">Your email</span>
+            <input
+              className="ct-input"
+              type="email"
+              required
+              autoComplete="email"
+              maxLength={BRIEF_LIMITS.email}
+              placeholder="Where we write back"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+
+          {/* only bots fill this in; hidden from people and screen readers */}
+          <input
+            className="ct-trap"
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={trap}
+            onChange={(e) => setTrap(e.target.value)}
+          />
+
+          {/* one choice, drawn as the chips above. Toggle buttons, not a
+              radio group: picking the chosen one again clears it, which a
+              radio cannot do, and each chip is a plain Tab stop */}
+          <fieldset className="ct-field">
+            <legend className="ct-q">When would you like to start?</legend>
+            <div className="ct-chips">
+              {BRIEF_STARTS.map((s) => (
+                <button
+                  type="button"
+                  key={s}
+                  className="ct-chip"
+                  aria-pressed={start === s}
+                  onClick={() => setStart((c) => (c === s ? "" : s))}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
           <div className="ct-send">
-            <button type="submit" className="button button--dark">
-              Send the brief
+            <button type="submit" className="button button--dark" disabled={status === "sending"}>
+              {status === "sending" ? "Sending…" : "Send the brief"}
               <ArrowSwap />
             </button>
-            <p className="ct-note">Opens your email app with the brief written in.</p>
+            {status === "error" ? (
+              <p className="ct-note ct-note--error" role="alert">
+                {BRIEF_FAILED} Try again, or <a href={briefMailto(brief)}>send it from your email app</a>.
+              </p>
+            ) : (
+              <p className="ct-note">{BRIEF_SEND_NOTE}</p>
+            )}
           </div>
         </form>
+        )}
       </div>
 
       {/* ---------- what happens next ---------- */}

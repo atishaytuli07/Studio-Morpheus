@@ -1,8 +1,7 @@
 /* What we do — bone ground, navy ink (from .theme-paper). The statement
    with the disc on its right, then two columns split on the page's middle
    line (the line the "See all" links start on): the words, how we work.
-   The clients run across the foot. Four type styles: the label, the
-   statement, the body copy and the step numbers. */
+   A static client strip spans the foot of the section. */
 
 .m2 {
   position: relative;
@@ -11,17 +10,12 @@
   /* the services split's gap, so the second column starts on exactly the
      line the "See all" links do */
   --m2-gap: var(--split-gap);
-  /* the steps' last hairline to the link under them */
-  --m2-cta-gap: 1.75rem;
   display: flex;
   flex-direction: column;
   /* head → body: a step more than the heading gap, because the head here
      is a full sentence, not one word */
   gap: clamp(3.5rem, 6vw, 6rem);
-  /* at least room for the link hung under the steps (its gap and its
-     2.75rem tap height); on wide screens the section's air is already more */
-  padding: var(--section-y) var(--gutter)
-    max(var(--section-y), calc(var(--m2-cta-gap) + 3rem));
+  padding: var(--section-y) var(--gutter);
   overflow: hidden;
 }
 
@@ -108,7 +102,7 @@
 
 /* nothing spins or runs where nobody sees it (WhatWeDo.jsx: .is-idle) */
 .m2.is-idle .m2-badge-ring,
-.m2.is-idle .cl2-track {
+.m2.is-idle .m2-badge-mark {
   animation-play-state: paused;
 }
 
@@ -136,8 +130,35 @@
 .m2-badge-disc {
   position: absolute;
   inset: 20%;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
   background: var(--fg);
+}
+
+/* the morpheus mark in bone. It turns with the words, the same way, at a
+   third of their pace (42s a turn against 14s), so the two drift against
+   each other. Pointing at the badge adds a quarter turn on top: four-fold,
+   so it settles back into the same shape */
+.m2-badge-mark {
+  width: 46%;
+  height: 46%;
+  fill: var(--paper);
+  animation: m2-spin 42s linear infinite;
+  transition: rotate 600ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .m2-badge:hover .m2-badge-mark {
+    rotate: 90deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m2-badge-mark {
+    animation: none;
+    transition: none;
+  }
 }
 
 @keyframes m2-spin {
@@ -146,13 +167,14 @@
   }
 }
 
-/* ============ body: two columns, then the clients ============ */
+/* ============ body: two rows on the middle line ============ */
 
 .m2-body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--m2-gap);
-  row-gap: clamp(3.5rem, 6vw, 5.5rem);
+  row-gap: var(--head-gap);
+  align-items: start;
 }
 
 /* each column opens on its label, the same gap under it as under every
@@ -169,27 +191,36 @@
   line-height: 1.25;
 }
 
-/* the words: the first paragraph leads in full ink, the second sits back
-   a step, at a reading measure */
 .m2-text {
-  max-width: 34rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
 }
 
-.m2-text > p {
+.m2-lead {
   margin: 0;
+  max-width: 18ch;
+  font-family: var(--display);
+  /* a step under the statement above it, so the statement leads and this
+     reads as the column's own heading, level with "how we work" */
+  font-size: var(--t-2xl);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.m2-description {
+  margin: 0;
+  max-width: 30em;
   font-size: var(--t-body);
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: -0.012em;
-  color: var(--fg);
-  text-wrap: pretty;
-}
-
-.m2-text > p + p {
   color: var(--muted);
+  text-wrap: pretty;
 }
 
 /* --- how we work: four steps in hairline rows --- */
@@ -204,13 +235,18 @@
 
 .m2-process li {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1.15fr);
-  column-gap: 1rem;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: 0.5rem;
+  row-gap: 0.2rem;
   align-items: baseline;
-  /* grows with the screen, so the steps always reach at least as low as
-     the words and the clients beside them: the two columns end on one line */
-  padding: clamp(1.15rem, 1.3vw, 1.6rem) 0;
+  padding: 1rem 0;
   border-bottom: 1px solid var(--rule);
+}
+
+/* the step's line under its title, so it reads in one go and never
+   leaves a single word on a line of its own */
+.m2-process-line {
+  grid-column: 2;
 }
 
 .m2-process-n {
@@ -223,51 +259,27 @@
 }
 
 .m2-process-title {
-  font-size: var(--t-body);
+  /* a step's name, one size under the paragraphs beside it, over a
+     --t-base line */
+  font-size: var(--t-lg);
   font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.012em;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
   color: var(--fg);
 }
 
 .m2-process-line {
-  font-size: var(--t-sm);
+  font-size: var(--t-base);
   font-weight: 500;
   line-height: 1.45;
   letter-spacing: -0.005em;
   color: var(--muted);
+  /* never one word alone on the last line */
+  text-wrap: pretty;
 }
 
-/* the next step, under the steps: hung below the column in the
-   section's bottom padding, so it adds no height and moves nothing */
-.m2-col--steps {
-  position: relative;
-}
-
-.m2-cta {
-  position: absolute;
-  top: calc(100% + var(--m2-cta-gap));
-  left: 0;
-}
-
-/* the words, and the clients at the foot of their column: pushed down
-   to finish level with the steps' last hairline, and held off the middle
-   line so the run never touches the steps */
-.m2-words {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.m2-col--words {
-  justify-content: space-between;
-  gap: 2rem;
-}
-
-.m2-body .cl2 {
-  margin-right: clamp(2rem, 5vw, 5rem);
-  padding: 0.7rem 0;
-  border-bottom: 1px solid var(--rule);
+.m2-body .client-strip {
+  grid-column: 1 / -1;
 }
 
 /* ============ reduced motion ============ */
@@ -282,54 +294,17 @@
 
 /* ============ responsive ============ */
 
-/* tablet: the disc goes (under ~9rem its 44 letters crowd into a smudge),
-   and each step's line drops under its title */
+/* tablet: the disc goes (under ~9rem its 44 letters crowd into a smudge) */
 @media (max-width: 1024px) {
   .m2-badge {
     display: none;
   }
-
-  .m2-process li {
-    grid-template-columns: 2rem minmax(0, 1fr);
-    row-gap: 0.25rem;
-  }
-
-  .m2-process-line {
-    grid-column: 2;
-  }
 }
 
-/* phone: one column, the words, the steps, then the clients last */
+/* Stack the introduction, process and client strip on phones. */
 @media (max-width: 700px) {
   .m2-body {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 3rem;
-  }
-
-  .m2-col--words {
-    display: contents;
-  }
-
-  .m2-body .cl2 {
-    order: 1;
-    margin-right: 0;
-  }
-
-  /* in one column the clients follow the steps, so the link takes its
-     own line in the flow instead of hanging over them */
-  .m2 {
-    padding-bottom: var(--section-y);
-  }
-
-  .m2-cta {
-    position: static;
-    margin-top: calc(var(--m2-cta-gap) - 1.25rem);
-  }
-
-  /* the names stack under their label in a column this narrow */
-  .m2-body .cl2 {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
   }
 }

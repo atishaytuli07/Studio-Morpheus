@@ -36,6 +36,120 @@ const PACE = 1.4; // Mandelo's is 2.3; ours shorter, so the hold never drags
    Transform only, one read and one write per frame, nothing measured
    while scrolling. Each card opens the contact page with its discipline
    already chosen. Under reduced motion it is a plain row you swipe. */
+/* the pinned pass: the section is held while the row of cards moves
+   across it, scattered at the ends and in a neat row at the middle.
+   Returns its own teardown. */
+function startHold(section, track, ring, count) {
+  const cards = [...track.querySelectorAll(".s4-card")];
+  let travel = 0; // px the row moves across the whole pass
+  let top = 0; // the section's top in the page
+  let span = 1; // scroll distance the stage is held for
+  let centres = []; // each card's centre within the row, at rest
+  let vw = 1;
+  let raf = 0;
+  let last = -1;
+
+  // measured once, and again on resize: never while scrolling
+  const measure = () => {
+    vw = window.innerWidth;
+    track.style.transform = "none";
+    cards.forEach((c) => (c.style.transform = "none"));
+    travel = Math.max(0, track.scrollWidth - vw);
+    centres = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
+    // the hold is as long as the row's travel, so the cards move with
+    // the scroll at about the page's own speed
+    section.style.height = `${window.innerHeight + travel * PACE}px`;
+    top = section.getBoundingClientRect().top + window.scrollY;
+    span = Math.max(1, section.offsetHeight - window.innerHeight);
+    last = -1;
+    frame();
+  };
+
+  const frame = () => {
+    raf = 0;
+    const p = clamp((window.scrollY - top) / span, 0, 1);
+    if (p === last) return;
+    last = p;
+    const x = -p * travel;
+    track.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+
+    // +1 scattered at the start, 0 a neat row at the middle, -1 the
+    // mirrored scatter at the end (linear, as Mandelo's)
+    const f = 1 - 2 * p;
+    const scale = SCALE_FROM + (1 - SCALE_FROM) * p;
+    let nearest = 0;
+    let best = Infinity;
+    cards.forEach((card, i) => {
+      const [sx, sy, sr] = SCATTER[i % SCATTER.length];
+      card.style.transform =
+        `translate3d(${(sx * f).toFixed(2)}%, ${(sy * f).toFixed(2)}%, 0) ` +
+        `rotate(${(sr * f).toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+      const d = Math.abs(centres[i] + x - vw / 2);
+      if (d < best) {
+        best = d;
+        nearest = i;
+      }
+    });
+
+    // the ring fills with the pass; the number is the card in the middle
+    ring?.style.setProperty("--p", p.toFixed(4));
+    if (count)
+      count.textContent = String(nearest + 1).padStart(2, "0");
+  };
+
+  const onScroll = () => {
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+
+  // the cards are layers only while the stage is near the screen
+  const near = new IntersectionObserver(
+    ([e]) => section.classList.toggle("is-live", e.isIntersecting),
+    { rootMargin: "25% 0px" },
+  );
+  near.observe(section);
+
+  /* resizes are batched to one frame, and a change of height alone (a
+     phone's toolbar sliding in and out mid-scroll) is ignored: it would
+     re-set the section's length under the finger */
+  let cancelled = false;
+  let lastW = window.innerWidth;
+  let rq = 0;
+  const onResize = () => {
+    if (
+      window.innerWidth === lastW &&
+      window.matchMedia("(pointer: coarse)").matches
+    )
+      return;
+    lastW = window.innerWidth;
+    cancelAnimationFrame(rq);
+    rq = requestAnimationFrame(measure);
+  };
+  const remeasure = () => !cancelled && measure();
+
+  measure();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onResize);
+  // images and fonts can change the row's width after the first measure
+  window.addEventListener("load", remeasure);
+  document.fonts?.ready.then(remeasure);
+
+  return () => {
+    cancelled = true;
+    cancelAnimationFrame(raf);
+    cancelAnimationFrame(rq);
+    near.disconnect();
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onResize);
+    window.removeEventListener("load", remeasure);
+    // nothing of the hold stays behind for the swipe row
+    section.style.height = "";
+    section.classList.remove("is-live");
+    track.style.transform = "";
+    cards.forEach((c) => (c.style.transform = ""));
+    ring?.style.removeProperty("--p");
+  };
+}
+
 export default function Services() {
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
@@ -47,113 +161,27 @@ export default function Services() {
     const track = trackRef.current;
     if (!section || !track) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      section.classList.add("is-static");
-      return;
-    }
-
-    const cards = [...track.querySelectorAll(".s4-card")];
-    let travel = 0; // px the row moves across the whole pass
-    let top = 0; // the section's top in the page
-    let span = 1; // scroll distance the stage is held for
-    let centres = []; // each card's centre within the row, at rest
-    let vw = 1;
-    let raf = 0;
-    let last = -1;
-
-    // measured once, and again on resize: never while scrolling
-    const measure = () => {
-      vw = window.innerWidth;
-      track.style.transform = "none";
-      cards.forEach((c) => (c.style.transform = "none"));
-      travel = Math.max(0, track.scrollWidth - vw);
-      centres = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
-      // the hold is as long as the row's travel, so the cards move with
-      // the scroll at about the page's own speed
-      section.style.height = `${window.innerHeight + travel * PACE}px`;
-      top = section.getBoundingClientRect().top + window.scrollY;
-      span = Math.max(1, section.offsetHeight - window.innerHeight);
-      last = -1;
-      frame();
-    };
-
-    const frame = () => {
-      raf = 0;
-      const p = clamp((window.scrollY - top) / span, 0, 1);
-      if (p === last) return;
-      last = p;
-      const x = -p * travel;
-      track.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
-
-      // +1 scattered at the start, 0 a neat row at the middle, -1 the
-      // mirrored scatter at the end (linear, as Mandelo's)
-      const f = 1 - 2 * p;
-      const scale = SCALE_FROM + (1 - SCALE_FROM) * p;
-      let nearest = 0;
-      let best = Infinity;
-      cards.forEach((card, i) => {
-        const [sx, sy, sr] = SCATTER[i % SCATTER.length];
-        card.style.transform =
-          `translate3d(${(sx * f).toFixed(2)}%, ${(sy * f).toFixed(2)}%, 0) ` +
-          `rotate(${(sr * f).toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-        const d = Math.abs(centres[i] + x - vw / 2);
-        if (d < best) {
-          best = d;
-          nearest = i;
-        }
-      });
-
-      // the ring fills with the pass; the number is the card in the middle
-      ringRef.current?.style.setProperty("--p", p.toFixed(4));
-      if (countRef.current)
-        countRef.current.textContent = String(nearest + 1).padStart(2, "0");
-    };
-
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(frame);
-    };
-
-    // the cards are layers only while the stage is near the screen
-    const near = new IntersectionObserver(
-      ([e]) => section.classList.toggle("is-live", e.isIntersecting),
-      { rootMargin: "25% 0px" },
+    /* The same three cases the CSS lays out as a plain swipe row: no hold.
+       Watched, not read once: crossing the breakpoint (a window resized,
+       a tablet turned) switches between the hold and the row, and leaving
+       the hold clears everything it wrote inline. */
+    const swipe = window.matchMedia(
+      "(prefers-reduced-motion: reduce), (max-width: 700px), (pointer: coarse)"
     );
-    near.observe(section);
-
-    /* resizes are batched to one frame, and a change of height alone (a
-       phone's toolbar sliding in and out mid-scroll) is ignored: it would
-       re-set the section's length under the finger */
-    let cancelled = false;
-    let lastW = window.innerWidth;
-    let rq = 0;
-    const onResize = () => {
-      if (
-        window.innerWidth === lastW &&
-        window.matchMedia("(pointer: coarse)").matches
-      )
-        return;
-      lastW = window.innerWidth;
-      cancelAnimationFrame(rq);
-      rq = requestAnimationFrame(measure);
+    let stopHold = null;
+    const apply = () => {
+      stopHold?.();
+      stopHold = null;
+      section.classList.toggle("is-static", swipe.matches);
+      if (!swipe.matches)
+        stopHold = startHold(section, track, ringRef.current, countRef.current);
     };
-    const remeasure = () => !cancelled && measure();
-
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
-    // images and fonts can change the row's width after the first measure
-    window.addEventListener("load", remeasure);
-    document.fonts?.ready.then(remeasure);
+    apply();
+    swipe.addEventListener("change", apply);
 
     return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf);
-      cancelAnimationFrame(rq);
-      near.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("load", remeasure);
-      section.style.height = "";
+      swipe.removeEventListener("change", apply);
+      stopHold?.();
     };
   }, []);
 
@@ -223,7 +251,7 @@ export default function Services() {
       {/* after the pass: every discipline, written out, on the studio page.
         Outside the section, whose height the pass sets. */}
       <div className="s4-more theme-paper">
-        <TextLink href="/studio#what-we-do" count={SERVICES.length}>
+        <TextLink href="/services" count={SERVICES.length}>
           See all services
         </TextLink>
       </div>

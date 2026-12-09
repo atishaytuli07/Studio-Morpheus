@@ -7,6 +7,7 @@ import { WORDMARK_GLYPHS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
 import { mountWordmarkFluid } from "./wordmarkFluid";
 import "./Hero.css";
 import { loaderDone, wordmarkLanded } from "@/lib/loaderGate";
+import { curtainIdle } from "@/lib/curtain";
 import { HERO_LINES } from "@/content/copy";
 
 /* one entrance per session — StrictMode's double-mount and client navs
@@ -90,8 +91,9 @@ export default function Hero() {
       /* The liquid wordmark imports three.js and compiles shaders — a
          main-thread hit. Deferred to idle time so it cannot land as a
          hitch in the middle of the entrance; the SVG shows until then. */
+      // and after a page transition has lifted, never under it
       const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
-      idle(() => startFluid(), { timeout: 1500 });
+      curtainIdle().then(() => idle(() => startFluid(), { timeout: 1500 }));
       startParallax();
     };
 

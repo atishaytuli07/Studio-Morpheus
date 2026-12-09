@@ -212,7 +212,7 @@
 
 .ct-chip:focus-visible,
 .ct-send .button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--blue-ink);
   outline-offset: 2px;
 }
 
@@ -234,6 +234,51 @@
   font-size: var(--t-sm);
   font-weight: 500;
   color: var(--muted);
+}
+
+.ct-note--error {
+  color: var(--fg);
+}
+
+.ct-note a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ct-send .button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* the bot trap: in the form, never on screen */
+.ct-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* once sent, the brief's box holds the thank-you */
+.ct-done {
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 18rem;
+}
+
+.ct-done-title {
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.ct-done-line {
+  margin: 0;
+  font-size: var(--t-body);
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 /* ============ what happens next ============ */

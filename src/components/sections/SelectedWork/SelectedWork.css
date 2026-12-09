@@ -4,9 +4,7 @@
 
 .w2 {
   position: relative;
-  /* no air below: services' sticky stage brings its own, so the gap
-     to its title is one section's, like everywhere else */
-  padding: var(--section-y) var(--gutter) 0;
+  padding: var(--section-y) var(--gutter);
   overflow: hidden;
 }
 

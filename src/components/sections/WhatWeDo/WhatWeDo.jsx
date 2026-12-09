@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import ClientMarquee from "@/components/ui/ClientMarquee/ClientMarquee";
+import ClientStrip from "@/components/ui/ClientStrip/ClientStrip";
 import TextLink from "@/components/ui/TextLink";
+import { BrandMark } from "@/components/ui/Icons";
 import { CTA_HREF } from "@/content/site";
 import { BADGE, PROCESS, STATEMENT, WHAT_WE_DO } from "@/content/copy";
 import "./WhatWeDo.css";
@@ -41,7 +42,7 @@ export default function WhatWeDo() {
       return;
     }
 
-    // the badge's spin and the client names' run pause off screen
+    // Pause the badge’s spin off screen.
     const seen = new IntersectionObserver(
       ([entry]) => section.classList.toggle("is-idle", !entry.isIntersecting),
       { rootMargin: "10% 0px" }
@@ -79,7 +80,7 @@ export default function WhatWeDo() {
         }
       );
       gsap.fromTo(
-        ".m2-words, .m2-body .cl2, .m2-col--steps",
+        ".m2-col, .client-strip",
         { opacity: 0, y: 24 },
         {
           opacity: 1,
@@ -130,24 +131,23 @@ export default function WhatWeDo() {
               </span>
             ))}
           </div>
-          <span className="m2-badge-disc" />
+          {/* the disc holds the mark, still while the words turn around it */}
+          <span className="m2-badge-disc">
+            <BrandMark className="m2-badge-mark" />
+          </span>
         </div>
       </div>
 
-      {/* two columns on the page's middle line (where the "See all" links
-          start), each opening on its label. The clients close the first
-          column, level with the foot of the steps beside it. */}
       <div className="m2-body">
         <div className="m2-col m2-col--words">
-          <div className="m2-words">
-            <p className="label m2-label">what we do</p>
-            <div className="m2-text">
-              {WHAT_WE_DO.map((text) => (
-                <p key={text}>{text}</p>
-              ))}
-            </div>
+          <p className="label m2-label">what we do</p>
+          <div className="m2-text">
+            <h3 className="m2-lead">{WHAT_WE_DO.lead}</h3>
+            <p className="m2-description">{WHAT_WE_DO.description}</p>
+            <TextLink href={CTA_HREF} size="sm" className="m2-cta">
+              {WHAT_WE_DO.cta}
+            </TextLink>
           </div>
-          <ClientMarquee />
         </div>
 
         <div className="m2-col m2-col--steps">
@@ -161,13 +161,9 @@ export default function WhatWeDo() {
               </li>
             ))}
           </ol>
-          {/* having said how, the next step: opens the brief (the contact
-              sheet catches every link to /contact). Out of flow on wide
-              screens, in the section's own bottom air, so nothing moves */}
-          <TextLink href={CTA_HREF} size="sm" className="m2-cta">
-            Tell us about your dream
-          </TextLink>
         </div>
+
+        <ClientStrip />
       </div>
     </section>
   );

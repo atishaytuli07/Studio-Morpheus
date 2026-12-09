@@ -9,6 +9,9 @@
   z-index: 1;
   /* a screen and a half until the script measures the real hold */
   min-height: 100svh;
+  /* none of the base section padding: the sticky stage carries its own
+     air, and the padding added 6rem+ above the title and under the cards */
+  padding: 0;
   color: var(--fg);
   /* clip, not hidden: hidden would make this a scroll container and the
      sticky stage would stop sticking */
@@ -31,10 +34,11 @@
   top: 0;
   left: 0;
   right: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 2rem;
+  /* the title in the left half, the intro on the middle line */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--split-gap);
+  align-items: end;
   /* clears the nav, on the gutter like the other headings */
   /* just clears the nav: half the old air above the heading */
   padding: clamp(4rem, 7svh, 4.5rem) var(--gutter) 0;
@@ -212,12 +216,14 @@
   color: var(--fg);
 }
 
-/* ============ reduced motion: a plain row you swipe ============ */
+/* ============ reduced motion, phones, touch: a plain row you swipe ============ */
 
 .s4.is-static {
   height: auto !important;
   min-height: 0;
-  padding: var(--section-y) 0;
+  /* nothing under the row: "See all services" sits a heading's gap
+     below it, as "See all projects" does below the grid */
+  padding: var(--section-y) 0 0;
 }
 
 .s4.is-static .s4-stage {
@@ -241,6 +247,8 @@
   padding: 0 var(--gutter) 0.5rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  /* cards snap to the gutter, not the screen edge */
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
 }
 
@@ -251,6 +259,54 @@
 
 .s4.is-static .s4-ring {
   display: none;
+}
+
+/* phones and touch screens: the same plain row, from the first paint (a
+   media query, so the page never shifts when the script decides). Held
+   and scrolled sideways it ran 5.5 screens before the next section. */
+@media (max-width: 700px), (pointer: coarse) {
+  .s4 {
+    height: auto !important;
+    min-height: 0;
+    /* nothing under the row: "See all services" sits a heading's gap
+       below it, as "See all projects" does below the grid */
+    padding: var(--section-y) 0 0;
+  }
+
+  .s4 .s4-stage {
+    position: static;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: visible;
+  }
+
+  .s4 .s4-head {
+    position: static;
+    padding-top: 0;
+    margin-bottom: var(--head-gap);
+  }
+
+  .s4 .s4-track {
+    position: static;
+    height: auto;
+    width: auto;
+    padding: 0 var(--gutter) 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    /* cards snap to the gutter, not the screen edge */
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .s4 .s4-card {
+    transform: none;
+    scroll-snap-align: start;
+  }
+
+  .s4 .s4-ring {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -297,5 +353,10 @@
 @media (max-width: 900px) {
   .s4-more {
     padding-left: var(--gutter);
+  }
+
+  .s4-head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1rem;
   }
 }

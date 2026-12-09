@@ -1,7 +1,5 @@
 import JsonLd from "@/components/seo/JsonLd";
 import { pageMeta, breadcrumbSchema, SITE_URL } from "@/content/seo";
-import { Suspense } from "react";
-
 import PageReady from "@/components/layout/PageReady/PageReady";
 import Nav from "@/components/layout/Nav/Nav";
 import Cursor from "@/components/layout/Cursor/Cursor";
@@ -29,10 +27,7 @@ export default function ContactPage() {
       />
       <Nav />
       <PageHero {...CONTACT_HERO} />
-      {/* reads ?service= (a service card's link), so it waits for the URL */}
-      <Suspense>
-        <Contact />
-      </Suspense>
+      <Contact />
       <Footer />
       <Cursor />
     </main>

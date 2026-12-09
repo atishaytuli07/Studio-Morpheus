@@ -2,8 +2,7 @@
    the home page's own (globals.css); only the arrangement is new. */
 
 .st-founder,
-.st-how,
-.st-do {
+.st-how {
   position: relative;
   z-index: 1;
   padding: var(--section-y) var(--gutter);
@@ -14,7 +13,7 @@
 }
 
 .theme-paper .st-dot {
-  color: #2563eb; /* the statement's vivid blue: 4.40:1 on bone */
+  color: var(--blue);
 }
 
 /* every row's number: the loader's numerals, small and muted */
@@ -29,22 +28,22 @@
 
 /* ============ the founder ============ */
 
-/* the portrait on the first two of the grid's six columns, the story on
-   the last three, one column of air between */
+/* the portrait in the left half, a portrait's size rather than the whole
+   half; the story from the page's middle line */
 .st-founder {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  /* the split gap: the story starts on the page's middle line */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--split-gap);
   align-items: start;
 }
 
 .st-portrait {
-  grid-column: 1 / span 2;
+  grid-column: 1;
   position: relative;
   margin: 0;
   overflow: hidden;
-  aspect-ratio: 3 / 4;
+  width: min(100%, 26rem);
+  aspect-ratio: 4 / 5;
   border-radius: var(--radius);
   background: var(--navy);
 }
@@ -53,11 +52,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 30%;
   will-change: transform;
 }
 
 .st-story {
-  grid-column: 4 / span 3;
+  grid-column: 2;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -77,21 +77,17 @@
   color: var(--fg);
 }
 
+/* The story in two sizes only: the title, and one size for every word
+   under it (the paragraphs and the signature), all in the one navy. */
 .st-p {
   margin: 0;
-  font-size: var(--t-body);
+  max-width: 34em;
+  font-size: var(--t-lg);
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: -0.012em;
-  color: var(--muted);
-  text-wrap: pretty;
-}
-
-/* the first paragraph leads, a size up and in full ink */
-.st-story .st-lead {
-  font-size: var(--t-xl);
-  line-height: 1.35;
   color: var(--fg);
+  text-wrap: pretty;
 }
 
 .st-sign {
@@ -99,6 +95,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
+  max-width: 34em;
   margin: 0.75rem 0 0;
   padding-top: 1rem;
   border-top: 1px solid var(--rule);
@@ -108,96 +105,81 @@
   color: var(--fg);
 }
 
-/* ============ section heads ============ */
+/* ============ the rows sections (Process.jsx): split ============
+   The heading on the left, the rows from the page's middle line, as the
+   two columns of home's "What we do" sit; a hairline on the gutter above.
+   On the navy (how we work, studio page) or on bone (tone="paper"). */
+.st-how {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--split-gap);
+  align-items: start;
+}
+
+.st-how::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--gutter) auto;
+  border-top: 1px solid var(--rule);
+}
 
 .st-head .label {
   margin: 0 0 1rem;
 }
 
-.st-head--split {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 2rem;
+/* the heading at the statement size: half the page, not the whole */
+.st-how .section-title {
+  font-size: var(--t-statement);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-/* (section titles use the site's one size, as on home) */
+.st-head-link {
+  margin-top: clamp(1.25rem, 2vw, 1.75rem);
+}
 
-/* ============ how we work: four large rows on navy ============ */
+/* a long list (the nine disciplines): the heading stays in view beside it */
+.st-how--sticky .st-head {
+  position: sticky;
+  top: clamp(6rem, 10vw, 8rem);
+}
 
 .st-steps {
-  margin: var(--head-gap) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--rule);
 }
 
+/* number, then the row's title with its line under it */
 .st-steps li {
   display: grid;
-  /* the line starts on the page's middle line, as on home; the number's
-     track carries its own gap */
-  grid-template-columns: 5.5rem minmax(0, 1fr) calc(50% - var(--split-gap) / 2);
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  row-gap: 0.4rem;
   align-items: baseline;
-  padding: clamp(1.4rem, 2.6vw, 2.25rem) 0;
+  padding: clamp(1.1rem, 1.8vw, 1.6rem) 0;
   border-bottom: 1px solid var(--rule);
 }
 
-.st-step-title,
-.st-name {
-  padding-right: 2rem;
-}
-
-/* the lines at the same reading measure as the FAQ answers */
-.st-step-line,
-.st-about {
-  max-width: 36rem;
+/* the section's hairline is the line above the first row */
+.st-steps li:first-child {
+  padding-top: 0;
 }
 
 .st-step-title {
   font-family: var(--display);
-  font-size: var(--t-2xl);
+  /* a step under the heading beside it */
+  font-size: var(--t-xl);
   font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: var(--fg);
 }
 
+/* the line under the title, at the FAQ answers' reading measure */
 .st-step-line {
-  font-size: var(--t-body);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-/* ============ what we do: nine rows on bone ============ */
-
-.st-list {
-  margin: var(--head-gap) 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--rule);
-}
-
-.st-list li {
-  display: grid;
-  /* the line starts on the page's middle line, as on home */
-  grid-template-columns: 5.5rem minmax(0, 1fr) calc(50% - var(--split-gap) / 2);
-  align-items: baseline;
-  padding: clamp(1.1rem, 1.8vw, 1.5rem) 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.st-name {
-  font-size: var(--t-2xl);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--fg);
-  transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
-  font-family: var(--display);
-}
-
-.st-about {
+  grid-column: 2;
+  max-width: 36rem;
   font-size: var(--t-base);
   font-weight: 500;
   line-height: 1.5;
@@ -205,43 +187,34 @@
   text-wrap: pretty;
 }
 
-.st-list .st-n,
 .st-steps .st-n {
   transition: color 300ms ease;
 }
 
-/* a row answers the pointer: the name steps in, the number turns blue */
+/* a row answers the pointer: its number takes the ground's blue */
 @media (hover: hover) and (pointer: fine) {
-  .st-list li:hover .st-name {
-    transform: translateX(0.5rem);
-  }
-
-  .st-list li:hover .st-n {
-    color: #2563eb;
-  }
-
   .st-steps li:hover .st-n {
     color: var(--accent2);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .st-name {
-    transition: none;
+  .st-how--paper .st-steps li:hover .st-n {
+    color: var(--blue-ink);
   }
 }
 
 /* ============ responsive ============ */
 
-@media (max-width: 1024px) {
-  /* the portrait takes the left half, held off the story by some air */
-  .st-portrait {
-    grid-column: 1 / span 3;
-    margin-right: clamp(1.5rem, 4vw, 3rem);
+@media (max-width: 900px) {
+  .st-how {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .st-story {
-    grid-column: 4 / span 3;
+  .st-how--sticky .st-head {
+    position: static;
+  }
+
+  .st-steps {
+    margin-top: var(--head-gap);
   }
 }
 
@@ -257,28 +230,11 @@
   }
 
   .st-portrait {
-    aspect-ratio: 4 / 5;
+    width: 100%;
   }
 
-  .st-head--split {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  /* the desktop line breaks orphan a word on a phone; let the title wrap */
-  .st-head .section-title br {
-    display: none;
-  }
-
-  .st-steps li,
-  .st-list li {
+  .st-steps li {
     grid-template-columns: 2.5rem minmax(0, 1fr);
     column-gap: 1rem;
-    row-gap: 0.5rem;
-  }
-
-  .st-step-line,
-  .st-about {
-    grid-column: 2;
   }
 }

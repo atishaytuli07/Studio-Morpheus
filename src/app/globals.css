@@ -9,19 +9,25 @@
 /* Neue Montreal: the site's face, body and headings */
 @font-face {
   font-family: "neue-montreal";
-  src: url("/fonts/neue-montreal/PPNeueMontreal-Regular.otf") format("opentype");
+  src:
+    url("/fonts/neue-montreal/PPNeueMontreal-Regular.woff2") format("woff2"),
+    url("/fonts/neue-montreal/PPNeueMontreal-Regular.otf") format("opentype");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "neue-montreal";
-  src: url("/fonts/neue-montreal/PPNeueMontreal-Medium.otf") format("opentype");
+  src:
+    url("/fonts/neue-montreal/PPNeueMontreal-Medium.woff2") format("woff2"),
+    url("/fonts/neue-montreal/PPNeueMontreal-Medium.otf") format("opentype");
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: "neue-montreal";
-  src: url("/fonts/neue-montreal/PPNeueMontreal-Bold.otf") format("opentype");
+  src:
+    url("/fonts/neue-montreal/PPNeueMontreal-Bold.woff2") format("woff2"),
+    url("/fonts/neue-montreal/PPNeueMontreal-Bold.otf") format("opentype");
   font-weight: 700;
   font-display: swap;
 }
@@ -29,14 +35,18 @@
 /* Pangram Sans: the service card names (and the base heading face) */
 @font-face {
   font-family: "pangram-sans";
-  src: url("/fonts/pangram-sans/PPPangramSans-Regular.otf") format("opentype");
+  src:
+    url("/fonts/pangram-sans/PPPangramSans-Regular.woff2") format("woff2"),
+    url("/fonts/pangram-sans/PPPangramSans-Regular.otf") format("opentype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "pangram-sans";
-  src: url("/fonts/pangram-sans/PPPangramSans-Medium.otf") format("opentype");
+  src:
+    url("/fonts/pangram-sans/PPPangramSans-Medium.woff2") format("woff2"),
+    url("/fonts/pangram-sans/PPPangramSans-Medium.otf") format("opentype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -45,10 +55,33 @@
 /* Geist Mono: labels, numbers, the loader count */
 @font-face {
   font-family: "geist-mono";
-  src: url("/fonts/geist-mono/geist-mono-variable.ttf") format("truetype-variations");
+  src:
+    url("/fonts/geist-mono/geist-mono-variable.woff2") format("woff2-variations"),
+    url("/fonts/geist-mono/geist-mono-variable.ttf") format("truetype-variations");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+}
+
+/* Stand-ins sized to the real faces. Until a face arrives the text is set
+   in Arial stretched to the same width and line height, so the swap does
+   not move anything (a phone on a slow line measured a 0.16 layout shift
+   without them). Numbers from the faces' own metrics against Arial. */
+@font-face {
+  font-family: "neue-montreal-fallback";
+  src: local("Arial"), local("Helvetica"), local("ArialMT");
+  size-adjust: 97.76%;
+  ascent-override: 98%;
+  descent-override: 24.76%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "pangram-sans-fallback";
+  src: local("Arial"), local("Helvetica"), local("ArialMT");
+  size-adjust: 106.89%;
+  ascent-override: 75.78%;
+  descent-override: 21.52%;
+  line-gap-override: 9.36%;
 }
 
 /* ---------- 2. base ---------- */
@@ -60,8 +93,8 @@
   --haze: #25506e;
   --marble: #fbf9f5;
 
-  --font-display: "pangram-sans", system-ui, sans-serif;
-  --font-body: "pangram-sans", system-ui, sans-serif;
+  --font-display: "pangram-sans", "pangram-sans-fallback", system-ui, sans-serif;
+  --font-body: "pangram-sans", "pangram-sans-fallback", system-ui, sans-serif;
   --font-mono: "geist-mono", ui-monospace, monospace;
 }
 
@@ -206,6 +239,10 @@ section {
   --navy: #002459;
   --accent: #1b4e8f;
   --accent2: #2e6fbf;
+  /* the vivid blue: title dots only (large text, 4.40:1 on bone) */
+  --blue: #2563eb;
+  /* the same blue a step deeper, for small text: 5.7:1 on bone (AA) */
+  --blue-ink: #1d4ed8;
 
   /* the light ink is the SAME bone as the light ground — one colour doing
      both jobs, so the wordmark on navy and the paper under blue type are
@@ -240,7 +277,7 @@ section {
      ≈#98a5b3 / 2.1:1 — below the 3:1 text floor by choice: this is a
      transient state that fills to 12.6:1 as you scroll, never something
      you are asked to read. Do not reuse this token for static text. */
-  --paper-word: color-mix(in srgb, var(--navy) 35%, var(--paper));
+  --paper-word: color-mix(in srgb, var(--navy) 50%, var(--paper)); /* 3.08:1, legible before the fill */
 
   /* ink on blue — #8b9dbc is THEIR muted, and it only works on navy: on
      bone it collapses to 2.34:1 */
@@ -290,10 +327,10 @@ section {
 
   /* one button height */
   --btn-h: 2.5rem;
-  --font: "neue-montreal", "Helvetica Neue", Arial, sans-serif;
+  --font: "neue-montreal", "neue-montreal-fallback", "Helvetica Neue", Arial, sans-serif;
   /* section titles: the body face at Medium, never extrabold — the wordmark
      is the only heavy thing on the site (DZ!NR runs 400, brikken Medium) */
-  --display: "neue-montreal", "Helvetica Neue", Arial, sans-serif;
+  --display: "neue-montreal", "neue-montreal-fallback", "Helvetica Neue", Arial, sans-serif;
 
   position: relative;
   min-height: 100dvh;

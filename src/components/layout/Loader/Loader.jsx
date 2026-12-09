@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { useLenis } from "lenis/react";
 
 import { WORDMARK_GLYPHS, WORDMARK_VIEWBOX } from "@/lib/wordmark";
-import { openLoaderLanded, openLoaderReveal } from "@/lib/loaderGate";
+import { openLoaderLanded, openLoaderReveal, arrivedInSite } from "@/lib/loaderGate";
 import "./Loader.css";
 
 /* Performance is the design constraint here — the loader is the first thing
@@ -35,8 +35,9 @@ const CELLS = WORDMARK_GLYPHS.map((g, i) => ({
 }));
 
 /* timing */
-const MIN_COUNT = 1.6; // s — the count never finishes faster than this
-const MAX_WAIT = 4; // s — and never waits on the network longer than this
+const COUNT_TO = 100; // the count runs 000 → 100
+const MIN_COUNT = 1.1; // s — the count never finishes faster than this
+const MAX_WAIT = 2.5; // s — and never waits on the network longer than this
 const TRAVEL = 1100; // ms — centre → the hero's wordmark
 /* Motion values follow Emil Kowalski's rules.
    · The glide is on-screen movement, but NOT a symmetric in-out. Every
@@ -50,6 +51,16 @@ const TRAVEL = 1100; // ms — centre → the hero's wordmark
 const GLIDE = "cubic-bezier(0.5, 0, 0.15, 1)";
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const SMOOTH = "cubic-bezier(0.45, 0, 0.55, 1)";
+const MOVE = "cubic-bezier(0.77, 0, 0.175, 1)"; // on-screen movement
+
+/* the notes' opening: they arrive together in the centre at one size, part
+   to the two corners, then the count grows to its full size and starts */
+const NOTE_IN = 100; // ms — fade in, gathered
+const SPLIT_AT = 500; // ms — part to the corners
+const SPLIT = 600;
+const GROW_AT = 1000; // ms — the count grows, and starts ticking
+const GROW = 550;
+const NOTE_GAP = 12; // px between the two while gathered
 
 /* how wide the mark reads while centred: the page's side padding
    (--pad, clamp(1.25rem, 4vw, 4rem)) either side, capped at 72rem */
@@ -103,7 +114,7 @@ export default function Loader() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // hidden, never removed: the node is React's, and React removes it
-    if (reduced || played || seenThisVisit()) {
+    if (reduced || played || seenThisVisit() || arrivedInSite()) {
       root.style.display = "none";
       window.__l2Unlock?.();
       openLoaderReveal(false);
@@ -153,6 +164,65 @@ export default function Loader() {
       inner: cell.firstElementChild,
     }));
 
+    /* The notes are laid out at their corners, the count at full size, and
+       parked in the centre with transforms (FLIP): every step of the opening
+       is a compositor transform, and the count only ever scales DOWN from
+       the size it was rasterised at, so it never blurs. */
+    const status = root.querySelector(".l2-status");
+    const count = root.querySelector(".l2-count");
+    const aim = () => {
+      status.style.transform = count.style.transform = "none";
+      const a = status.getBoundingClientRect();
+      const b = count.getBoundingClientRect();
+      const s =
+        parseFloat(getComputedStyle(status).fontSize) /
+        parseFloat(getComputedStyle(count).fontSize);
+      // the count scales from its bottom-right corner (see Loader.css)
+      const w = a.width + NOTE_GAP + b.width * s;
+      const x0 = (window.innerWidth - w) / 2;
+      const dy = a.top + a.height / 2 - (b.bottom - (b.height * s) / 2);
+      status.style.transform = "";
+      count.style.transform = "";
+      return {
+        status: `translate3d(${x0 - a.left}px, 0, 0)`,
+        count: `translate3d(${x0 + w - b.right}px, ${dy}px, 0) scale(${s})`,
+        corner: `translate3d(0, ${dy}px, 0) scale(${s})`,
+      };
+    };
+    const at = aim();
+    const running = [];
+    const play = (el, frames, opts) => {
+      const anim = el.animate(frames, { fill: "both", ...opts });
+      running.push(anim);
+      return anim;
+    };
+    // arrive, gathered in the centre
+    [status, count].forEach((el) =>
+      play(el, [{ opacity: 0 }, { opacity: 1 }], {
+        delay: NOTE_IN,
+        duration: 500,
+        easing: EASE_OUT,
+      })
+    );
+    // part to the corners
+    play(status, [{ transform: at.status }, { transform: "none" }], {
+      delay: SPLIT_AT,
+      duration: SPLIT,
+      easing: MOVE,
+    });
+    play(count, [{ transform: at.count }, { transform: at.corner }], {
+      delay: SPLIT_AT,
+      duration: SPLIT,
+      easing: MOVE,
+    });
+    // the count grows to its full size in the corner
+    play(count, [{ transform: at.corner }, { transform: "none" }], {
+      delay: GROW_AT,
+      duration: GROW,
+      easing: EASE_OUT,
+      fill: "forwards",
+    });
+
     const state = { p: 0 };
     let lastLabel = "";
     const paint = () => {
@@ -160,7 +230,7 @@ export default function Loader() {
       if (label !== lastLabel) num.textContent = lastLabel = label;
       // letter i fills across its own slice of the count, bottom to top
       cells.forEach(({ cell, inner }, i) => {
-        const hidden = 1 - gsap.utils.clamp(0, 1, (state.p / 100) * cells.length - i);
+        const hidden = 1 - gsap.utils.clamp(0, 1, (state.p / COUNT_TO) * cells.length - i);
         cell.style.transform = `translate3d(0, ${hidden * 100}%, 0)`;
         inner.style.transform = `translate3d(0, ${-hidden * 100}%, 0)`;
       });
@@ -174,16 +244,8 @@ export default function Loader() {
       setTimeout(resolve, MAX_WAIT * 1000);
     });
 
-    // in: the mark surfaces out of the black, the notes rise 8px into place
-    const intro = gsap
-      .timeline({ delay: 0.1 })
-      .to(mark, { opacity: 1, duration: 0.8, ease: "power3.out" }, 0)
-      .fromTo(
-        root.querySelectorAll(".l2-meta"),
-        { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.7, ease: "expo.out", stagger: 0.08 },
-        0.15
-      );
+    // in: the mark surfaces out of the black
+    const intro = gsap.to(mark, { opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.1 });
 
     /* Most of the count runs on its own clock, decelerating into a hold at
        86. Ease-OUT, not in-out: an in-out count crawls through its first
@@ -191,7 +253,8 @@ export default function Loader() {
        This one leaps off zero and settles — which reads as "nearly there"
        while the page finishes loading. */
     const lead = gsap.to(state, {
-      p: 86,
+      p: COUNT_TO * 0.86,
+      delay: GROW_AT / 1000,
       duration: MIN_COUNT,
       ease: "power3.out",
       onUpdate: paint,
@@ -199,7 +262,6 @@ export default function Loader() {
 
     let finished = false;
     let tail = null;
-    const running = [];
 
     const land = () => {
       openLoaderLanded(Boolean(target));
@@ -256,15 +318,15 @@ export default function Loader() {
       }
       tail = gsap
         .timeline()
-        .to(state, { p: 100, duration: 0.4, ease: "power2.out", onUpdate: paint })
+        .to(state, { p: COUNT_TO, duration: 0.35, ease: "power2.out", onUpdate: paint })
         // the notes step aside before the mark moves — quicker than they
         // came, and eased out: leaving is the system responding
-        .to(
-          root.querySelectorAll(".l2-meta"),
-          { opacity: 0, y: 8, duration: 0.25, ease: "power3.out" },
-          "+=0.1"
-        )
-        .add(glide, "-=0.1");
+        .add(() => {
+          [status, count].forEach((el) =>
+            play(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: EASE_OUT })
+          );
+        }, "+=0.1")
+        .add(glide, "+=0.15");
     };
 
     Promise.all([ready, new Promise((r) => lead.eventCallback("onComplete", r))]).then(finish);
@@ -284,7 +346,14 @@ export default function Loader() {
   }, []);
 
   return (
-    <div className="l2" ref={ref} aria-hidden="true">
+    <div
+      className="l2"
+      ref={ref}
+      aria-hidden="true"
+      // a page change inside the site: never painted, not even for a frame
+      // (the page transition takes its picture before any effect runs)
+      style={arrivedInSite() ? { display: "none" } : undefined}
+    >
       {/* the ground: black, lifted at the centre — faded, not flat */}
       <div className="l2-ground" />
 
