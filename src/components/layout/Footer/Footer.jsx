@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 
@@ -174,17 +175,23 @@ export default function Footer({ label }) {
           <nav className="f2-cols">
             {COLUMNS.map((col, i) => (
               <div className="f2-col" key={i}>
-                {col.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    {...(item.external
-                      ? { target: "_blank", rel: "noreferrer" }
-                      : {})}
-                  >
-                    {item.label}
-                  </a>
-                ))}
+                {col.map((item) =>
+                  // a page of the site changes client-side, with the page
+                  // transition; the email, the phone and the socials are links out
+                  item.href.startsWith("/") ? (
+                    <Link key={item.label} href={item.href}>
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                    >
+                      {item.label}
+                    </a>
+                  )
+                )}
               </div>
             ))}
           </nav>

@@ -7,7 +7,7 @@
 /* NEW COPY */
 export const STUDIO_HERO = {
   label: "the studio",
-  lines: ["We make", "dreams real."],
+  title: "We make dreams real",
   lead: "studio morpheus. is a full-service branding and creative studio in Ahmedabad, India, named after the Greek god of dreams. Strategy, design and film under one roof, for brands that dream in bold.",
   meta: [
     ["Founded by", "Sakshi Gopal Bhatt"],
@@ -51,4 +51,20 @@ export const WORK_HERO = {
   label: "our work",
   title: "Our work",
   lead: "Brands, films, feeds and stories from our studio in Ahmedabad, each one a dream we helped make real.",
+};
+
+/* ---------- Services ---------- */
+
+export const SERVICES_HERO = {
+  label: "our services",
+  title: "Our services",
+  lead: "Nine disciplines under one roof, from the first idea to the final frame. Pick one, or bring us the whole dream.",
+};
+
+/* ---------- the invitation at the foot of a library page ---------- */
+
+export const INVITATION = {
+  label: "next step",
+  title: "What do you want to make real?",
+  link: "Start a project",
 };

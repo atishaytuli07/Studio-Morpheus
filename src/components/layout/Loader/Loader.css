@@ -75,42 +75,41 @@
   overflow: visible;
 }
 
-/* --- the two corner notes, in the page's mono voice --- */
+/* --- the two corner notes, in the site's own voice ---
+   Laid out at their corners (the count at full size); Loader.jsx parks them
+   in the centre with transforms and lets them part. */
 
 .l2-meta {
   position: absolute;
   bottom: clamp(1.25rem, 4vh, 2.25rem);
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--label-size);
-  text-transform: uppercase;
-  letter-spacing: var(--label-tracking);
-  color: rgba(238, 237, 228, 0.5);
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: rgba(238, 237, 228, 0.6);
   opacity: 0;
+  will-change: transform, opacity;
 }
 
 .l2-status {
   left: var(--pad);
   /* on a phone the count sits bottom-right: keep the line clear of it */
   max-width: calc(100% - var(--pad) * 2 - 7.5rem);
-  line-height: 1.6;
+  line-height: 1.4;
 }
 
 .l2-count {
   right: var(--pad);
   bottom: clamp(1rem, 3.4vh, 2rem);
-  /* Geist Mono, light: the same family as the note beside it, so the two
-     corners read as one instrument. Every glyph is the same width by
-     design, so the count ticks in place without jittering — and its slashed
-     zero (Geist has no plain-zero alternate) is the instrument look. */
-  font-family: var(--font-mono);
+  font-family: var(--display);
   font-size: clamp(2.5rem, 6vw, 5.5rem);
-  font-weight: 300;
-  line-height: 0.9;
-  /* tight: monospace digits are drawn with wide side-bearings, so at this
-     size normal spacing leaves the number looking spread apart */
-  letter-spacing: -0.07em;
-  text-transform: none;
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
   color: var(--paper);
+  /* every figure the same width, so the count ticks without jittering */
   font-variant-numeric: tabular-nums;
+  /* it grows out of the corner it lands in */
+  transform-origin: 100% 100%;
 }

@@ -19,10 +19,14 @@ export const BADGE = "BRANDING, DESIGN, ILLUSTRATION, MARKETING, ";
 
 
 /* NEW COPY */
-export const WHAT_WE_DO = [
-  "studio morpheus. is a full-service branding and creative studio in Ahmedabad, India. Strategy, design and film live under one roof, so an idea travels from the first conversation to the final frame without changing hands.",
-  "One team holds the idea the whole way, so the brand you launch is the brand people keep meeting, in every place they find it.",
-];
+/* NEW COPY (to review): what a first-time visitor wants answered here.
+   Who are you, who do you work with, what do I get, and how do I start. */
+export const WHAT_WE_DO = {
+  lead: "Your brand should feel as big as the dream behind it.",
+  description:
+    "studio morpheus. partners with founders and growing brands to turn an idea into a brand people remember. We bring strategy, identity, design, film and marketing under one roof in Ahmedabad, so one team carries your story from the first conversation to every screen, shelf and feed.",
+  cta: "Tell us your dream",
+};
 
 /* NEW COPY: how the studio works, the dream taken to the world */
 export const PROCESS = [
@@ -31,6 +35,19 @@ export const PROCESS = [
   { title: "Make it real", line: "Design, film and content, made under one roof." },
   { title: "Carry it everywhere", line: "The feed, the website, the shelf and the screen." },
 ];
+
+/* NEW COPY (to review): what every project gets, on /work beside the
+   projects themselves */
+export const PROJECT_PROMISE = {
+  label: "what you get",
+  title: "Every project gets the whole studio",
+  steps: [
+    { title: "One team, start to finish", line: "The people you brief are the people who make it." },
+    { title: "Strategy before style", line: "We find what makes you worth talking about, then design it." },
+    { title: "Made for everywhere", line: "Files, guidelines and assets ready for every screen and shelf." },
+    { title: "Room to get it right", line: "Rounds of review built in, so the work lands where you want it." },
+  ],
+};
 
 /* The close: the loader's own line, so the site opens and closes on one
    sentence. Two rows of words; the last word's full stop takes the blue. */

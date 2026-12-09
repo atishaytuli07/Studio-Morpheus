@@ -1,0 +1,60 @@
+/* The scroll rail: right edge, centred, a fifth of the screen tall.
+   mix-blend-mode difference keeps it readable on both grounds: dark on
+   bone, light on navy, without knowing which section is under it. */
+.sp {
+  position: fixed;
+  top: 50%;
+  right: 0.6rem;
+  z-index: 190; /* under the nav (200) and the loader */
+  width: 4px;
+  height: 20vh;
+  margin-top: -10vh;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  mix-blend-mode: difference;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 400ms ease, visibility 0s 400ms;
+}
+
+.sp.is-ready {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 400ms ease;
+}
+
+.sp.is-ready.is-empty {
+  opacity: 0;
+}
+
+.sp-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  border-radius: inherit;
+  background: #fff;
+  will-change: transform;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* a wider hit area than the 4px it shows */
+.sp-thumb::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+}
+
+.sp-thumb.is-drag {
+  cursor: grabbing;
+}
+
+/* touch screens show their own indicator while scrolling */
+@media (hover: none), (max-width: 720px) {
+  .sp {
+    display: none;
+  }
+}

@@ -14,6 +14,10 @@
   --r2-open: calc(1 - var(--p));
 
   position: relative;
+  /* none of the base section padding: the label already sits a
+     section's air from the top of the stage, and the padding added
+     another 6rem+ above it and below the reel */
+  padding: 0;
   /* one screen, plus the 0.7 the stage is held for while the frame opens */
   height: 170svh;
   /* clip, not hidden: hidden would make this a scroll container and the

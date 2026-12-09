@@ -1,3 +1,5 @@
+import { preload } from "react-dom";
+
 import "./globals.css";
 import SmoothScroll from "@/components/layout/SmoothScroll/SmoothScroll";
 import GridLines from "@/components/layout/GridLines/GridLines";
@@ -5,6 +7,8 @@ import JsonLd from "@/components/seo/JsonLd";
 import TabTitle from "@/components/layout/TabTitle/TabTitle";
 import TitleReveal from "@/components/layout/TitleReveal/TitleReveal";
 import ContactModal from "@/components/layout/ContactModal/ContactModal";
+import PageCurtain from "@/components/layout/PageCurtain/PageCurtain";
+import ScrollProgress from "@/components/layout/ScrollProgress/ScrollProgress";
 import {
   SITE_URL,
   DEFAULT_TITLE,
@@ -42,6 +46,11 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
+  // the two faces almost every first screen is set in, fetched with the
+  // page instead of after the CSS is read
+  for (const w of ["Regular", "Medium"]) {
+    preload(`/fonts/neue-montreal/PPNeueMontreal-${w}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
   return (
     <html lang="en-IN">
       <body>
@@ -56,6 +65,9 @@ export default function RootLayout({ children }) {
             {/* the column lines: the quiet structure under everything */}
             <GridLines />
             {children}
+            {/* the page transition: one sheet in the colour of the page left */}
+            <ScrollProgress />
+            <PageCurtain />
             {/* "start a project", opened over whatever page it was clicked on */}
             <ContactModal />
             {/* one grain layer over the whole site */}

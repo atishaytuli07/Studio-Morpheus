@@ -14,6 +14,7 @@ export default function sitemap() {
   return [
     page("", 1, "weekly"),
     page("/work", 0.9, "weekly"),
+    page("/services", 0.85),
     page("/studio", 0.8),
     page("/contact", 0.7),
     // placeholder projects (content/work.js) stay out until they are real

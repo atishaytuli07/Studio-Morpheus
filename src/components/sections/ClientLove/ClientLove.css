@@ -70,14 +70,14 @@
 
 /* ============ the row ============ */
 
-/* At rest the row starts on the page's first grid line (a sixth of the
-   way in), so it opens with air on its left; once scrolled, the cards snap
-   to the gutter like everything else. It runs off the screen's right edge. */
+/* The row starts on the gutter, under the title, and the cards snap to
+   it as they are scrolled. It runs off the screen's right edge. */
 .t3-track {
   display: flex;
   gap: clamp(0.75rem, 1.2vw, 1rem);
-  padding: 0 var(--gutter) 0.5rem calc(100vw / 6);
-  scroll-padding-inline: calc(100vw / 6) var(--gutter);
+  /* the first card on the gutter every heading and column starts on */
+  padding: 0 var(--gutter) 0.5rem;
+  scroll-padding-inline: var(--gutter);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
@@ -258,10 +258,10 @@
 
 /* desktop: the row fades into the page at both ends, so cards slide in
    and out of the ground rather than being cut off at the screen's edge.
-   The left fade ends on the first grid line, where the first card rests. */
+   The left fade ends on the gutter, where the first card rests. */
 @media (min-width: 601px) {
   .t3-track {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(100vw / 6), #000 calc(100% - 9rem), transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 calc(100vw / 6), #000 calc(100% - 9rem), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 9rem), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 9rem), transparent 100%);
   }
 }

@@ -315,7 +315,7 @@
 .pj-next-client {
   font-size: var(--t-base);
   font-weight: 500;
-  color: #2563eb; /* the statement's vivid blue: 4.40:1 on bone */
+  color: var(--blue-ink);
 }
 
 .pj-next-title {

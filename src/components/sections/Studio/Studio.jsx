@@ -4,14 +4,17 @@ import { useEffect, useRef } from "react";
 
 import { mountParallax } from "@/lib/parallax";
 import { mountReveal } from "@/lib/reveal";
-import TextLink from "@/components/ui/TextLink";
-import SectionHeading from "@/components/ui/SectionHeading";
+import Process from "@/components/sections/Process/Process";
 import { FOUNDER } from "@/content/pages";
-import { PROCESS } from "@/content/copy";
 import { SERVICES } from "@/content/services";
 import "./Studio.css";
 
-const n2 = (i) => String(i + 1).padStart(2, "0");
+// the nine disciplines as rows: each one's name and what it is
+const DISCIPLINES = {
+  label: "what we do",
+  title: "Nine disciplines, one studio",
+  steps: SERVICES.map((s) => ({ title: s.name, line: s.about })),
+};
 
 /* The studio page's body, in three movements: who started it (bone), how
    the studio works (navy), what it does (bone). The same grounds, label,
@@ -48,71 +51,29 @@ export default function Studio() {
             <span className="st-dot">.</span>
           </h2>
           {FOUNDER.story.map((p, i) => (
-            <p className={i === 0 ? "st-p st-lead" : "st-p"} key={p.slice(0, 24)} data-reveal>
+            <p className="st-p" key={p.slice(0, 24)} data-reveal>
               {p}
             </p>
           ))}
           <p className="st-sign" data-reveal>
             <span>{FOUNDER.name}</span>
-            <span className="label">{FOUNDER.role}</span>
+            <span>{FOUNDER.role}</span>
           </p>
         </div>
       </section>
 
-      {/* ---------- how we work ---------- */}
-      <section className="st-how" aria-labelledby="st-how-title">
-        <div className="st-head">
-          <SectionHeading
-            label="how we work"
-            title={
-              <span id="st-how-title">
-                One team, from the first{" "}
-                <br />
-                idea to the final frame<span className="st-dot">.</span>
-              </span>
-            }
-          />
-        </div>
-        <ol className="st-steps">
-          {PROCESS.map((step, i) => (
-            <li key={step.title} data-reveal>
-              <span className="st-n">{n2(i)}</span>
-              <span className="st-step-title">{step.title}</span>
-              <span className="st-step-line">{step.line}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* ---------- how we work (shared with /services) ---------- */}
+      <Process />
 
-      {/* ---------- what we do ---------- */}
-      <section className="st-do theme-paper" id="what-we-do" aria-labelledby="st-do-title">
-        <div className="st-head st-head--split">
-          <div>
-            <SectionHeading
-              label="what we do"
-              title={
-                <span id="st-do-title">
-                  Nine disciplines,{" "}
-                  <br />
-                  one studio<span className="st-dot">.</span>
-                </span>
-              }
-            />
-          </div>
-          <TextLink href="/#services" size="sm">
-            See the services
-          </TextLink>
-        </div>
-        <ol className="st-list">
-          {SERVICES.map((s, i) => (
-            <li key={s.name} data-reveal>
-              <span className="st-n">{n2(i)}</span>
-              <span className="st-name">{s.name}</span>
-              <span className="st-about">{s.about}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* ---------- what we do: the nine, the heading held beside them ---------- */}
+      <Process
+        tone="paper"
+        sticky
+        content={DISCIPLINES}
+        id="st-do-title"
+        sectionId="what-we-do"
+        link={{ href: "/services", label: "See the services" }}
+      />
     </div>
   );
 }

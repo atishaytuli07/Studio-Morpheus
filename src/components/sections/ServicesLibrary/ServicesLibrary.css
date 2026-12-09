@@ -1,0 +1,19 @@
+/* the service card: the project card (WorkCard.css), with the service's
+   own line under its name */
+
+/* a touch taller than a project's 3:2, so three to a row still read as
+   pictures, not strips */
+.sv-media {
+  aspect-ratio: 4 / 3;
+}
+
+.sv-line {
+  margin: 0.4rem 0 0;
+  padding-inline: clamp(0.75rem, 2vw, 2rem);
+  max-width: 30em;
+  font-size: var(--t-base);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--muted);
+  text-wrap: pretty;
+}

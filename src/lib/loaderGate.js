@@ -58,6 +58,11 @@ export const noLoader = () => {
   openLanded({ handoff: false });
 };
 
+/* Arrived on home by a link inside the site (a client-side page change,
+   with its page transition), not by loading home itself: the boot script
+   below never ran, so there is no loader to play. */
+export const arrivedInSite = () => typeof window !== "undefined" && !window.__l2Boot;
+
 /* Runs inline, before the loader is painted and before any other script.
 
    Reduced motion, or the loader already played this visit (the "l2-seen"
@@ -78,6 +83,7 @@ export const noLoader = () => {
    Plain <style> elements into <head>, never attributes on <html>: React owns
    <html>'s attributes and would flag the mismatch on hydration. */
 export const BOOT_SCRIPT = `(function(){try{
+window.__l2Boot=1;
 var css=function(t){var s=document.createElement("style");s.textContent=t;document.head.appendChild(s);return s};
 var seen=false;try{seen=sessionStorage.getItem("l2-seen")==="1"}catch(e){}
 if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches){css(".l2{display:none!important}");window.__l2Unlock=function(){};return}

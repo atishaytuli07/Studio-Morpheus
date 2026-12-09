@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 
 import { loaderDone } from "@/lib/loaderGate";
 import { BrandMark } from "@/components/ui/Icons";
@@ -112,7 +113,7 @@ export default function Nav({ tone }) {
      jump is prevented, so without this the next Tab would start from the
      nav again instead of inside the section just reached. */
   const goTo = (e, href) => {
-    if (!href.startsWith("#")) return; // a page, not a section: let it load
+    if (!href.startsWith("#")) return; // a page, not a section: Link takes it
     const target = href === "#top" ? 0 : document.querySelector(href);
     if (target === null) return;
     e.preventDefault();
@@ -152,7 +153,7 @@ export default function Nav({ tone }) {
             <p className="gn-label">Menu</p>
             <nav className="gn-menu-links" aria-label="Menu">
               {links.map((l, i) => (
-                <a
+                <Link
                   key={l.href}
                   href={l.href}
                   onClick={(e) => goTo(e, l.href)}
@@ -161,7 +162,7 @@ export default function Nav({ tone }) {
                   style={{ "--i": i }}
                 >
                   {l.label}
-                </a>
+                </Link>
               ))}
             </nav>
 
@@ -199,7 +200,7 @@ export default function Nav({ tone }) {
         </div>
 
         <div className="gn-bar">
-          <a
+          <Link
             className="gn-brand"
             href={isHome ? "#top" : "/"}
             onClick={(e) => goTo(e, isHome ? "#top" : "/")}
@@ -207,11 +208,11 @@ export default function Nav({ tone }) {
           >
             <BrandMark className="gn-mark" />
             <span>morpheus</span>
-          </a>
+          </Link>
 
           <nav className="gn-links" aria-label="Site" aria-hidden={state !== "top"}>
             {links.map((l) => (
-              <a
+              <Link
                 key={l.href}
                 href={l.href}
                 onClick={(e) => goTo(e, l.href)}
@@ -219,7 +220,7 @@ export default function Nav({ tone }) {
                 tabIndex={tab(state === "top")}
               >
                 {l.label.toLowerCase()}
-              </a>
+              </Link>
             ))}
           </nav>
 

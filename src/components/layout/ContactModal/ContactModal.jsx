@@ -8,10 +8,18 @@ import TextLink from "@/components/ui/TextLink";
 import { EMAIL, MAILTO, PHONE } from "@/content/site";
 import { SERVICES } from "@/content/services";
 import { NEXT_STEPS } from "@/content/pages";
-import { briefMailto } from "@/lib/brief";
+import {
+  BRIEF_FAILED,
+  BRIEF_LIMITS,
+  BRIEF_SEND_NOTE,
+  BRIEF_SENT,
+  BRIEF_STARTS,
+  briefMailto,
+  briefSentLine,
+} from "@/lib/brief";
+import { useBriefSender } from "@/lib/useBriefSender";
 import "./ContactModal.css";
 
-const STARTS = ["As soon as possible", "In the next one to three months", "Later"];
 
 /* "Start a project", wherever it is clicked, opens here, over the page the
    visitor is on: the page dims, a navy sheet holds the brief, and a second,
@@ -30,8 +38,11 @@ export default function ContactModal() {
   const [picked, setPicked] = useState([]);
   const [start, setStart] = useState("");
   const [name, setName] = useState("");
-  const [brand, setBrand] = useState("");
   const [message, setMessage] = useState("");
+  const [email, setEmail] = useState("");
+  const [trap, setTrap] = useState("");
+  const { status, send: post, reset } = useBriefSender();
+  const brief = { picked, message, name, email, start };
 
   const show = useCallback(
     (service) => {
@@ -58,10 +69,19 @@ export default function ContactModal() {
         d.close();
         document.documentElement.classList.remove("cm-lock");
         lenis?.start();
+        // a sent brief is done: the next open starts with an empty one
+        if (status === "sent") {
+          setPicked([]);
+          setStart("");
+          setName("");
+          setMessage("");
+          setEmail("");
+          reset();
+        }
       },
-      reduce ? 0 : 220
+      reduce ? 0 : 340
     );
-  }, [lenis]);
+  }, [lenis, status, reset]);
 
   // catch every link to the contact page, except on the contact page itself
   useEffect(() => {
@@ -95,8 +115,7 @@ export default function ContactModal() {
 
   const send = (e) => {
     e.preventDefault();
-    // a mailto: link opens the mail app; it is not a page navigation
-    window.location.href = briefMailto({ picked, message, name, brand, start });
+    if (status !== "sending") post(brief, trap);
   };
 
   return (
@@ -134,37 +153,13 @@ export default function ContactModal() {
               </p>
             </div>
 
+            {status === "sent" ? (
+              <div className="cm-form cm-done" role="status">
+                <p className="cm-done-title">{BRIEF_SENT}</p>
+                <p className="cm-done-line">{briefSentLine(email)}</p>
+              </div>
+            ) : (
             <form className="cm-form" onSubmit={send}>
-              <label className="cm-field">
-                <span className="cm-q">Your name</span>
-                <input
-                  type="text"
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </label>
-
-              <label className="cm-field">
-                <span className="cm-q">Brand or company</span>
-                <input
-                  type="text"
-                  autoComplete="organization"
-                  value={brand}
-                  onChange={(e) => setBrand(e.target.value)}
-                />
-              </label>
-
-              <label className="cm-field">
-                <span className="cm-q">What&apos;s the dream?</span>
-                <textarea
-                  rows={3}
-                  placeholder="The brand, the idea, the timeline."
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
-              </label>
-
               <fieldset className="cm-set">
                 <legend className="cm-q">What do you need?</legend>
                 <div className="cm-options cm-options--grid">
@@ -181,10 +176,59 @@ export default function ContactModal() {
                 </div>
               </fieldset>
 
+              <label className="cm-field">
+                <span className="cm-q">Tell us about the dream</span>
+                <textarea
+                  rows={3}
+                  required
+                  maxLength={BRIEF_LIMITS.message}
+                  placeholder="The brand, the idea, the timeline."
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                />
+              </label>
+
+              <label className="cm-field">
+                <span className="cm-q">Your name</span>
+                <input
+                  type="text"
+                  autoComplete="name"
+                  maxLength={BRIEF_LIMITS.name}
+                  placeholder="So we know who we're talking to"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+
+              <label className="cm-field">
+                <span className="cm-q">Your email</span>
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  maxLength={BRIEF_LIMITS.email}
+                  placeholder="Where we write back"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </label>
+
+              {/* only bots fill this in; hidden from people and screen readers */}
+              <input
+                className="cm-trap"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={trap}
+                onChange={(e) => setTrap(e.target.value)}
+              />
+
               <fieldset className="cm-set">
                 <legend className="cm-q">When would you like to start?</legend>
                 <div className="cm-options">
-                  {STARTS.map((s) => (
+                  {BRIEF_STARTS.map((s) => (
                     <label className="cm-option cm-option--radio" key={s}>
                       <input
                         type="radio"
@@ -199,15 +243,22 @@ export default function ContactModal() {
               </fieldset>
 
               <div className="cm-send">
-                <button type="submit" className="cm-submit">
-                  Send
+                <button type="submit" className="cm-submit" disabled={status === "sending"}>
+                  {status === "sending" ? "Sending…" : "Send"}
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M2 12h19M14 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" />
                   </svg>
                 </button>
-                <p className="cm-hint">Opens your email app with the brief written in.</p>
+                {status === "error" ? (
+                  <p className="cm-hint cm-hint--error" role="alert">
+                    {BRIEF_FAILED} Try again, or <a href={briefMailto(brief)}>send it from your email app</a>.
+                  </p>
+                ) : (
+                  <p className="cm-hint">{BRIEF_SEND_NOTE}</p>
+                )}
               </div>
             </form>
+            )}
           </div>
         </section>
 
@@ -215,8 +266,8 @@ export default function ContactModal() {
         <section className="cm-sheet cm-direct" aria-label="Reach us directly">
           <p className="label">Or reach us directly</p>
           <div className="cm-direct-links">
-            <TextLink href={MAILTO}>{EMAIL}</TextLink>
-            <TextLink href={PHONE.href}>{PHONE.label}</TextLink>
+            <TextLink href={MAILTO} size="sm">{EMAIL}</TextLink>
+            <TextLink href={PHONE.href} size="sm">{PHONE.label}</TextLink>
           </div>
         </section>
       </div>

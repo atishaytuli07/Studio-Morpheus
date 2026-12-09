@@ -93,19 +93,9 @@
   max-width: 16ch;
 }
 
-/* the site's button (ui/Button), pinned to the row's top right; on hover
-   it lifts a little off the navy */
 .f2-btn {
-  flex-shrink: 0;
-  align-self: flex-start;
-  transition:
-    transform 0.4s var(--ease),
-    box-shadow 0.4s var(--ease);
-}
-
-.f2-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(0, 4, 14, 0.5);
+  align-self: end;
+  justify-self: end;
 }
 
 /* --- utility bar: mark left · link columns · CTA right --- */
@@ -113,10 +103,12 @@
 .f2-row {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: clamp(1.5rem, 4vw, 3rem);
+  /* the invitation in the left half, the links from the middle line the
+     page's right-hand columns share, the button at the far right */
+  display: grid;
+  grid-template-columns: calc(50% - var(--split-gap) / 2) minmax(0, 1fr) auto;
+  column-gap: var(--split-gap);
+  align-items: start;
   margin-top: 0;
   padding-top: clamp(1.5rem, 4vh, 2.25rem);
   border-top: 1px solid var(--rule);
@@ -124,10 +116,11 @@
 
 .f2-cols {
   display: flex;
-  gap: clamp(1.75rem, 5vw, 5rem);
+  gap: clamp(1.75rem, 3.4vw, 4rem);
 }
 
 .f2-col {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -195,12 +188,31 @@
 /* The O's weight turns while the outline stays still — driven from
    Footer.jsx, which moves the counter alone. Nothing to declare here. */
 
+/* Keep the CTA on the right as the contact details wrap below the links. */
+@media (min-width: 901px) and (max-width: 1399px) {
+  .f2-cols {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 1.75rem clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .f2-col:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 900px) {
   /* the single row can't hold five things — stack it */
   .f2-row {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 2rem;
+  }
+
+  .f2-btn {
+    align-self: flex-start;
   }
 
   /* the 22rem basis is a WIDTH in the row; once the row is a column it

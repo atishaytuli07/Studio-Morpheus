@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BrandMark } from "@/components/ui/Icons";
 import Button from "@/components/ui/Button";
 import "./NotFound.css";
@@ -79,9 +80,9 @@ export default function NotFound() {
           </p>
           <nav className="nf-links" aria-label="Pages">
             {LINKS.map((l) => (
-              <a key={l.href} href={l.href}>
+              <Link key={l.href} href={l.href}>
                 {l.label}
-              </a>
+              </Link>
             ))}
           </nav>
           <Button href="/" className="nf-cta">

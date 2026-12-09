@@ -1,0 +1,32 @@
+/* the invitation (Invitation.jsx) */
+.inv {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--section-y) var(--gutter);
+  text-align: center;
+}
+
+/* the hairline on the gutter, as every rule on the page is */
+.inv::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--gutter) auto;
+  border-top: 1px solid var(--rule);
+}
+
+.inv-label {
+  margin: 0 0 1rem;
+}
+
+.inv-title {
+  max-width: 14em;
+  margin: 0 0 clamp(1.5rem, 2.4vw, 2rem);
+  font-family: var(--display);
+  font-size: var(--t-statement);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}

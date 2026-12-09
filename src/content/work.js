@@ -83,8 +83,10 @@ export const blurOf = (src) => src.replace(/\/([^/]+)$/, "/blur/$1");
 
 /* The hover preview: a short muted clip per project. PLACEHOLDER: there are
    no project films yet, so every card previews the studio reel, each from a
-   different moment. Replace `preview` per project with its own clip. */
-const REEL = "/reel/reel-web.mp4";
+   different moment. Replace `preview` per project with its own clip.
+   Its own small copy (640px, silent, a keyframe every second so any
+   moment starts quickly): under a third of the showreel's weight. */
+const REEL = "/reel/reel-preview.mp4";
 const reelAt = (t) => ({ src: REEL, start: t });
 
 /* the frame's background and the picture's fit, for any src */
